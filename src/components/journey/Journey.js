@@ -39,6 +39,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
   const [globeReady, setGlobeReady] = useState(false);
   const [globeStop, setGlobeStop] = useState(null);
   const [globeRunning, setGlobeRunning] = useState(false);
+  const [inJourney, setInJourney] = useState(true);
   const activeRef = useRef(0);
   const cardTriggerRef = useRef(null);
   const sectionRef = useRef(null);
@@ -191,6 +192,36 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
 
   useEffect(() => () => clearTimeout(scrollLockRef.current), []);
 
+  // The Journey is "on screen" while it crosses the middle of the viewport.
+  // Leaving it closes the card and takes the rail and card out of reach.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || typeof IntersectionObserver === "undefined") return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setInJourney(entry.isIntersecting);
+        if (entry.isIntersecting) return;
+        const card = section.querySelector(".journey-card");
+        if (card?.contains(document.activeElement)) document.activeElement.blur();
+        setCardOpen(false);
+      },
+      { rootMargin: "-49% 0px -50% 0px" }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, []);
+
+  // Going home (brand or nav link to #journey) shows the hero, not a card.
+  useEffect(() => {
+    const goHome = (event) => {
+      if (!event.target.closest?.('a[href="#journey"]')) return;
+      setCardOpen(false);
+      setActive(0);
+    };
+    document.addEventListener("click", goHome);
+    return () => document.removeEventListener("click", goHome);
+  }, [setActive]);
+
   const name = text(journey?.intro?.title) || text(data.heroName);
   const extrasFor = (index) => ({ journey, cvUrl: data.cvUrl, name, labels, from: stops[index - 1] });
   const subtitle = text(journey?.intro?.subtitle) || text(data.heroTagline);
@@ -205,6 +236,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
       data-active-stop={activeStop?.id}
       data-active-index={safeIndex}
       data-card-open={cardOpen ? "true" : undefined}
+      data-in-journey={inJourney ? "true" : undefined}
       data-globe={!lite && globeReady ? "ready" : undefined}
       data-globe-state={!lite && globeReady ? (globeRunning ? "running" : "paused") : undefined}
       data-globe-stop={!lite && globeReady ? globeStop ?? undefined : undefined}
@@ -212,6 +244,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
     >
       {!lite && showStory && (
         <>
+          <div className="journey-layer journey-layer--stage">
           <div className="journey-stage">
             <div className="journey-globe-slot" aria-hidden="true">
               <GlobeCanvas
@@ -226,7 +259,9 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
               />
             </div>
           </div>
-          <div className="journey-hud">
+          </div>
+          <div className="journey-layer journey-layer--hud">
+          <div className="journey-hud" inert={!inJourney}>
             <ChapterRail
               stops={stops}
               locale={locale}
@@ -244,6 +279,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
                 extras={extrasFor(safeIndex)}
               />
             )}
+          </div>
           </div>
         </>
       )}

@@ -1754,14 +1754,42 @@ html {
         #050814;
 }
 
+/* The globe and the rail/card stick inside layers that span the section
+   exactly, so they stop where the Journey ends instead of running a full
+   screen into About. */
+.journey-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+}
+
+.journey-layer--stage {
+    z-index: 0;
+}
+
+.journey-layer--hud {
+    z-index: 2;
+}
+
 .journey-stage,
 .journey-hud {
     position: sticky;
     top: 0;
     height: 100vh;
     height: 100svh;
-    margin-bottom: -100vh;
-    margin-bottom: -100svh;
+}
+
+.journey-stage {
+    pointer-events: auto;
+}
+
+.journey-hud {
+    transition: opacity 0.3s ease, visibility 0.3s;
+}
+
+.journey-hud[inert] {
+    opacity: 0;
+    visibility: hidden;
 }
 
 .journey-stage {
@@ -2319,6 +2347,10 @@ html {
     .journey-start i,
     .journey-card {
         animation: none;
+    }
+
+    .journey-hud {
+        transition: none;
     }
 }
 
