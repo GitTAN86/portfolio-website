@@ -879,6 +879,7 @@ export default function Home() {
             value={locale}
             onChange={e => setLocale(e.target.value)}
             className="lang-switcher-select"
+            aria-label="Language"
           >
             {(data.supportedLanguages || [
               { code: "en", name: "English", flag: "🇬🇧" },
@@ -1144,7 +1145,7 @@ export default function Home() {
                       textAlign: data?.skillsTextAlign || "left"
                     }}
                   >
-                    <i className={`${skill.icon || "fa-solid fa-star"} skill-icon`}></i>
+                    <i className={`${skill.icon || "fa-solid fa-star"} skill-icon`} aria-hidden="true"></i>
                     <h3 style={{ fontFamily: data?.skillsFontFamily || "inherit" }}>{skill.title?.[locale] || skill.title?.["en"] || ""}</h3>
                     <p
                       style={{
