@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { pickText, visibleStops } from "@/lib/journey/normalize";
@@ -12,16 +12,13 @@ import ChapterCard from "./ChapterCard";
 import JourneyLite from "./JourneyLite";
 import GlobeCanvas from "./GlobeCanvas";
 import { reportContextLost } from "@/lib/journey/useLiteMode";
+import { useJourneyState } from "@/lib/journey/useJourneyState";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-// While a rail click or key press scrolls the page, the chapters passing the
-// middle of the screen must not steal the active chapter.
-const SCROLL_LOCK_MS = 2000;
 
 /**
  * The career story. Every chapter is real text in the page (screen readers,
@@ -34,68 +31,37 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
   const labels = journeyLabels(locale);
   const text = (value) => pickText(value, locale);
 
-  const [activeIndex, setActiveIndex] = useState(0);
-  const [cardOpen, setCardOpen] = useState(false);
   const [globeReady, setGlobeReady] = useState(false);
   const [globeStop, setGlobeStop] = useState(null);
   const [globeRunning, setGlobeRunning] = useState(false);
-  const [inJourney, setInJourney] = useState(true);
-  const activeRef = useRef(0);
   const cardTriggerRef = useRef(null);
   const sectionRef = useRef(null);
   const introRef = useRef(null);
-  const scrollLockRef = useRef(null);
+  const { state, request, close } = useJourneyState({ sectionRef, stops, lite, locale });
+  const { active: activeIndex, cardOpen, inJourney } = state;
 
   const safeIndex = Math.min(activeIndex, Math.max(0, stops.length - 1));
   const activeStop = stops[safeIndex];
   const numberOffset = stops[0]?.kind === "intro" ? 0 : 1;
   const showStory = stops.length > 0;
 
-  const setActive = useCallback((index) => {
-    activeRef.current = index;
-    setActiveIndex(index);
-  }, []);
-
   useEffect(() => {
     onActiveChange?.(safeIndex, activeStop);
   }, [safeIndex, activeStop, onActiveChange]);
 
-  const chapterElements = () => Array.from(sectionRef.current?.querySelectorAll(".journey-chapter") || []);
   const railButtons = () => Array.from(sectionRef.current?.querySelectorAll(".journey-rail__button") || []);
 
-  const scrollToChapter = (index) => {
-    const item = chapterElements()[index];
-    if (!item) return;
-    const rect = item.getBoundingClientRect();
-    const top = window.scrollY + rect.top + rect.height / 2 - window.innerHeight / 2;
-    clearTimeout(scrollLockRef.current);
-    const release = () => {
-      clearTimeout(scrollLockRef.current);
-      scrollLockRef.current = null;
-      window.removeEventListener("scrollend", release);
-    };
-    scrollLockRef.current = setTimeout(release, SCROLL_LOCK_MS);
-    window.addEventListener("scrollend", release);
-    window.scrollTo({ top: Math.max(0, top), behavior: prefersReducedMotion() ? "auto" : "smooth" });
-  };
-
-  const goTo = (index) => {
-    const clamped = Math.max(0, Math.min(stops.length - 1, index));
-    setActive(clamped);
-    scrollToChapter(clamped);
-    return clamped;
-  };
+  const goTo = (index) => request(index);
 
   const openCard = (index, trigger) => {
-    goTo(index);
     cardTriggerRef.current = trigger || null;
-    setCardOpen(true);
+    request(index, { openCard: true });
   };
 
   const closeCard = () => {
-    setCardOpen(false);
+    close();
     const trigger = cardTriggerRef.current;
-    const fallback = railButtons()[activeRef.current];
+    const fallback = railButtons()[activeIndex];
     (trigger?.isConnected ? trigger : fallback)?.focus({ preventScroll: true });
   };
 
@@ -113,7 +79,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
     }
 
     const rtl = document.documentElement.dir === "rtl";
-    const current = activeRef.current;
+    const current = activeIndex;
     const steps = {
       ArrowDown: 1,
       ArrowUp: -1,
@@ -131,21 +97,12 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
     if (event.target.closest(".journey-rail")) railButtons()[next]?.focus({ preventScroll: true });
   };
 
-  // Scrolling through the chapters moves the story along.
+  // Chapter panels rise in as they reach the screen. (Which chapter is
+  // current is decided by useJourneyState, not by these triggers.)
   useEffect(() => {
     if (lite || !showStory) return;
     const items = Array.from(sectionRef.current?.querySelectorAll(".journey-chapter") || []);
     const reduce = prefersReducedMotion();
-    const triggers = items.map((item, index) =>
-      ScrollTrigger.create({
-        trigger: item,
-        start: "top center",
-        end: "bottom center",
-        onToggle: (self) => {
-          if (self.isActive && !scrollLockRef.current) setActive(index);
-        },
-      })
-    );
     const panels = items.map((item) => item.querySelector(".journey-chapter__panel")).filter(Boolean);
     const reveals = reduce
       ? []
@@ -164,14 +121,13 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
         );
     ScrollTrigger.refresh();
     return () => {
-      triggers.forEach((trigger) => trigger.kill());
       reveals.forEach((tween) => {
         tween.scrollTrigger?.kill();
         tween.kill();
       });
       gsap.set(panels, { clearProps: "opacity,transform" });
     };
-  }, [lite, showStory, stops, setActive]);
+  }, [lite, showStory, stops]);
 
   // The name and actions rise in once on load.
   useEffect(() => {
@@ -190,38 +146,6 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
     };
   }, []);
 
-  useEffect(() => () => clearTimeout(scrollLockRef.current), []);
-
-  // The Journey is "on screen" while it crosses the middle of the viewport.
-  // Leaving it closes the card and takes the rail and card out of reach.
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section || typeof IntersectionObserver === "undefined") return;
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        setInJourney(entry.isIntersecting);
-        if (entry.isIntersecting) return;
-        const card = section.querySelector(".journey-card");
-        if (card?.contains(document.activeElement)) document.activeElement.blur();
-        setCardOpen(false);
-      },
-      { rootMargin: "-49% 0px -50% 0px" }
-    );
-    observer.observe(section);
-    return () => observer.disconnect();
-  }, []);
-
-  // Going home (brand or nav link to #journey) shows the hero, not a card.
-  useEffect(() => {
-    const goHome = (event) => {
-      if (!event.target.closest?.('a[href="#journey"]')) return;
-      setCardOpen(false);
-      setActive(0);
-    };
-    document.addEventListener("click", goHome);
-    return () => document.removeEventListener("click", goHome);
-  }, [setActive]);
-
   const name = text(journey?.intro?.title) || text(data.heroName);
   const extrasFor = (index) => ({ journey, cvUrl: data.cvUrl, name, labels, from: stops[index - 1] });
   const subtitle = text(journey?.intro?.subtitle) || text(data.heroTagline);
@@ -237,6 +161,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
       data-active-index={safeIndex}
       data-card-open={cardOpen ? "true" : undefined}
       data-in-journey={inJourney ? "true" : undefined}
+      data-travelling={state.target !== null ? "true" : undefined}
       data-globe={!lite && globeReady ? "ready" : undefined}
       data-globe-state={!lite && globeReady ? (globeRunning ? "running" : "paused") : undefined}
       data-globe-stop={!lite && globeReady ? globeStop ?? undefined : undefined}

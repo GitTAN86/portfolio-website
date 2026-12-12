@@ -17,8 +17,11 @@ export const scrollToSection = (event, id) => {
   event.preventDefault();
 
   const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // The Journey starts with the hero: "home" is the very top of the page.
+  const home = id === "journey";
+  if (home) window.dispatchEvent(new CustomEvent("journey-home"));
   window.scrollTo({
-    top: Math.max(0, layoutTop(target) - headerHeight()),
+    top: home ? 0 : Math.max(0, layoutTop(target) - headerHeight()),
     behavior: reduceMotion ? "auto" : "smooth",
   });
   history.pushState(null, "", `#${id}`);

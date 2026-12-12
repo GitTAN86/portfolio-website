@@ -14,16 +14,28 @@ const useActiveSection = (ids) => {
       .filter(Boolean);
     if (sections.length === 0) return;
 
-    // A section counts as current while it crosses the middle band of the screen.
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting);
-        if (visible.length > 0) setActiveId(visible[0].target.id);
-      },
-      { rootMargin: "-45% 0px -50% 0px" }
-    );
-    sections.forEach((section) => observer.observe(section));
-    return () => observer.disconnect();
+    // Exactly one section is current: the one crossing the middle of the
+    // screen, re-checked every scroll frame so a fast trip can't skip it.
+    const pick = () => {
+      frame = 0;
+      const middle = window.innerHeight / 2;
+      const current = sections.find((section) => {
+        const rect = section.getBoundingClientRect();
+        return rect.top <= middle && rect.bottom >= middle;
+      });
+      if (current) setActiveId(current.id);
+    };
+    let frame = requestAnimationFrame(pick);
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(pick);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
   }, [idsKey]);
 
   return activeId;

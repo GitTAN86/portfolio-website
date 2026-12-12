@@ -2144,6 +2144,8 @@ html {
     max-height: calc(100vh - var(--header-height) - 3rem);
     max-height: calc(100svh - var(--header-height) - 3rem);
     overflow-y: auto;
+    /* Scrolling inside the card never scrolls the page behind it. */
+    overscroll-behavior: contain;
     padding: 1.75rem;
     transform: translateY(-40%);
     animation: journeyCardIn 0.45s cubic-bezier(0.16, 1, 0.3, 1);

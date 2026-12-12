@@ -61,3 +61,54 @@ export const openChapter = async (page, index) => {
 };
 
 export const waitForStage = (page) => page.locator(".journey-stage").waitFor({ state: "attached" });
+
+export const openNavIfCollapsed = async (page) => {
+  const toggle = page.locator(".site-header__toggle");
+  if (!(await toggle.isVisible())) return;
+  if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+};
+
+// The chapter crossing the middle of the screen, the way a reader sees it:
+// above the first chapter counts as the first, a gap counts as the one above.
+export const middleChapterIndex = (page) =>
+  page.evaluate(() => {
+    const chapters = Array.from(document.querySelectorAll("#journey .journey-chapter"));
+    const middle = innerHeight / 2;
+    let index = 0;
+    chapters.forEach((chapter, i) => {
+      if (chapter.getBoundingClientRect().top <= middle) index = i;
+    });
+    return index;
+  });
+
+// Waits until the page has stopped scrolling for `quiet` ms.
+export const waitForScrollEnd = async (page, quiet = 400, timeout = 6000) => {
+  const start = Date.now();
+  let last = await page.evaluate(() => scrollY);
+  let still = 0;
+  while (Date.now() - start < timeout) {
+    await page.waitForTimeout(100);
+    const now = await page.evaluate(() => scrollY);
+    still = now === last ? still + 100 : 0;
+    last = now;
+    if (still >= quiet) return;
+  }
+};
+
+// Instantly centres a chapter on screen, like a reader scrolling to it.
+export const centreChapter = async (page, stopId) => {
+  await page.evaluate((id) => {
+    const item = document.querySelector(`#journey .journey-chapter[data-stop-id="${id}"]`);
+    const rect = item.getBoundingClientRect();
+    window.scrollTo({ top: scrollY + rect.top + Math.min(rect.height, innerHeight) / 2 - innerHeight / 2 + 1, behavior: "instant" });
+  }, stopId);
+  await nextFrames(page, 4);
+};
+
+export const inMiddle = (page, selector) =>
+  page.evaluate((sel) => {
+    const element = document.querySelector(sel);
+    if (!element) return false;
+    const rect = element.getBoundingClientRect();
+    return rect.top <= innerHeight / 2 && rect.bottom >= innerHeight / 2;
+  }, selector);
