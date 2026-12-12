@@ -151,6 +151,9 @@ export function useJourneyState({ sectionRef, stops, lite, locale }) {
       clearTimeout(travelRef.current.timer);
       travelRef.current = { top: null, timer: null };
       dispatch({ type: "userScroll" });
+      // The page may not move again (the trip had barely started): read the
+      // chapter that is on screen now rather than wait for a scroll event.
+      dispatch({ type: "scrolled", index: readChapter() });
     };
     const onKey = (event) => {
       if (event.defaultPrevented || !SCROLL_KEYS.has(event.key)) return;
@@ -170,7 +173,7 @@ export function useJourneyState({ sectionRef, stops, lite, locale }) {
       window.removeEventListener("touchstart", takeOver);
       window.removeEventListener("keydown", onKey);
     };
-  }, []);
+  }, [readChapter]);
 
   // On screen while the Journey crosses the middle of the viewport.
   useEffect(() => {

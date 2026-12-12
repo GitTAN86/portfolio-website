@@ -42,15 +42,39 @@ test("wheel during a jump cancels it", async ({ page }) => {
   // A spot on the page itself, away from the rail and from where the card opens.
   const rail = await page.locator(".journey-rail").boundingBox();
   const spot = rail.width > rail.height ? { x: 20, y: rail.y + rail.height + 15 } : { x: 20, y: 300 };
-  await page.locator(".journey-rail__button").nth(7).click();
-  await page.locator("#journey[data-travelling]").waitFor();
+  // Where the trip to chapter 7 would end, and where it really ends.
+  const destination = await page.evaluate(() => {
+    const item = document.querySelectorAll("#journey .journey-chapter")[7];
+    const rect = item.getBoundingClientRect();
+    window.__tripEnded = null;
+    const section = document.getElementById("journey");
+    new MutationObserver(() => {
+      if (window.__tripEnded === null && section.dataset.travelling === undefined && window.__tripStarted) {
+        window.__tripEnded = scrollY;
+      }
+      if (section.dataset.travelling) window.__tripStarted = true;
+    }).observe(section, { attributes: true, attributeFilter: ["data-travelling"] });
+    return scrollY + rect.top + Math.min(rect.height, innerHeight) / 2 - innerHeight / 2;
+  });
+
+  // Click chapter 7, and 80 ms later the visitor turns the wheel on the page.
+  // (Fired inside the page so it lands mid-trip however busy the machine is.)
+  await page.evaluate(async (point) => {
+    document.querySelectorAll(".journey-rail__button")[7].click();
+    await new Promise((resolve) => setTimeout(resolve, 80));
+    const target = document.elementFromPoint(point.x, point.y) || document.body;
+    target.dispatchEvent(new WheelEvent("wheel", { deltaY: -120, bubbles: true, clientX: point.x, clientY: point.y }));
+  }, spot);
   await page.mouse.move(spot.x, spot.y);
-  await page.mouse.wheel(0, -120);
-  // The trip stops at once: the visitor is in control again.
-  await expect(page.locator("#journey")).not.toHaveAttribute("data-travelling", /.*/, { timeout: 300 });
   for (let i = 0; i < 2; i++) await page.mouse.wheel(0, -120);
   await waitForScrollEnd(page);
   await page.waitForTimeout(300);
+
+  // The trip ended where the visitor took over, well short of chapter 7 …
+  const ended = await page.evaluate(() => window.__tripEnded);
+  expect(ended).not.toBeNull();
+  expect(ended).toBeLessThan(destination - 300);
+  // … and the rail shows the chapter that is actually on screen.
   expect(await activeIndex(page)).toBe(await middleChapterIndex(page));
 });
 
