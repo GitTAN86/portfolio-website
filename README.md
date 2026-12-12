@@ -1,78 +1,87 @@
-# Bahman Noushabadi - Professional Portfolio
+# Bahman Noushabadi – Portfolio
 
-A state-of-the-art, dynamic portfolio website built with **Next.js 16**, featuring Server-Side Rendering (SSR), a custom Firebase CMS, and an automated deployment pipeline to Namecheap shared hosting.
+Live: **https://bahmannoushabadi.me**
 
-## 🚀 Features
+A multilingual personal portfolio with its own content-management portal and
+AI-assisted writing and translation, built as a static Next.js site and
+tested automatically for accessibility and regressions.
 
-* **Zero-Flash SSR Architecture**: Profile data is fetched from the Firebase REST API on the server before the page reaches the browser, ensuring an instant, SEO-friendly load with no placeholder flashing.
-* **Firebase CMS**: All text content, skills, experience, and gallery images are managed remotely via Firebase Firestore, allowing real-time updates without touching the code.
-* **Premium Interactive UI**:
-  * **Particle Backgrounds**: Smooth, dynamic particle animations.
-  * **Scroll Theme Manager**: The application seamlessly transitions color palettes based on the user's scroll position.
-  * **Glassmorphism Design**: Sleek, modern, frosted-glass components.
-  * **3D Tilt Cards**: Interactive hover effects on the hero section.
-* **Automated CI/CD Pipeline**: GitHub Actions automatically builds the Next.js `standalone` package and uses parallel `LFTP` mirroring to deploy to Namecheap in minutes.
+## Highlights
 
-## 🛠 Tech Stack
+**Product**
+- Five languages (English, Persian, German, Malay, Spanish) switchable in the
+  header, including a full right-to-left layout for Persian.
+- Animated hero with a world map: greetings in 70 languages fly out from the
+  owner's home country, then the name, role and calls to action appear.
+- Admin portal (`/admin`) where content is edited, saved as a draft and
+  published without touching code, with a change log and rollback; visitor
+  stats and feedback inbox with CSV/XLSX export; role-based access (super
+  admin, content manager).
 
-* **Framework**: [Next.js 16](https://nextjs.org/) (App Router & Server Components)
-* **Styling**: Vanilla CSS (CSS Modules & Custom Properties)
-* **Backend/CMS**: [Firebase Firestore](https://firebase.google.com/)
-* **Deployment**: GitHub Actions + LFTP Parallel Sync -> Namecheap Node.js Selector
+**AI features (admin portal)**
+- **Auto-translate**: one click localises English copy into every enabled
+  language with Google Gemini. The prompt asks for professional tech-industry
+  localisation (not word-for-word), keeps HTML intact, and returns strict
+  JSON that is parsed straight into the multilingual content model.
+- **AI Copilot**: rewrite, shorten or follow a custom instruction on any
+  text field, with the result previewed before it is applied.
+- The Gemini key is entered by the admin and kept only in their browser.
 
-## 📂 Project Structure
+**Engineering**
+- Next.js 16 App Router with `output: 'export'`: a fully static site that
+  reads its content from Firestore at runtime and falls back to built-in
+  content if the CMS is unreachable.
+- GSAP + ScrollTrigger animations that respect `prefers-reduced-motion`.
+- Accessibility to WCAG 2.2 AA: semantic landmarks, skip link, labelled
+  controls, native `<dialog>`, 24px touch targets, visible focus, contrast.
+- SEO and sharing: metadata API, canonical URL, Open Graph/Twitter cards
+  with a generated share image, schema.org `Person` JSON-LD, robots and
+  sitemap; the admin portal is `noindex`.
+- Security headers via `.htaccess`: a Content-Security-Policy listing only
+  the services in use, HSTS, `nosniff`, referrer and permissions policies,
+  clickjacking protection; anonymous visit tracking (no IPs or geolocation).
+- CI on every push and pull request (GitHub Actions): lint, build and a
+  Playwright end-to-end suite on desktop and phone sizes that includes an
+  axe-core WCAG 2.2 AA scan and runs under the production CSP.
+
+## Tech stack
+
+Next.js 16 · React 19 · GSAP · Firebase (Firestore, Auth, Storage) ·
+EmailJS · Google Gemini API · Playwright · axe-core · GitHub Actions ·
+cPanel (LiteSpeed) behind Cloudflare
+
+## Project structure
 
 ```text
-├── src/
-│   ├── app/
-│   │   ├── admin/       # Secure CMS administration panel
-│   │   ├── page.js      # Main Server Component (SSR Data Fetching)
-│   │   └── layout.js    # Root layout
-│   ├── components/      # Interactive Client Components (Hero, About, Particles, etc.)
-│   └── lib/
-│       └── firebase.js  # Firebase configuration and initialization
-├── .github/workflows/
-│   └── deploy.yml       # CI/CD pipeline configuration
-└── next.config.mjs      # Next.js config (Standalone mode enabled)
+src/
+  app/
+    page.js            Home page (hero, skills, layout, animations)
+    layout.js          Metadata, JSON-LD, fonts
+    admin/             CMS portal (client-side, Firebase Auth)
+    robots.txt, sitemap.js, opengraph-image.jpg
+  components/          Header, About slider, Experience, Footer, dialogs…
+  lib/                 Firebase setup, CMS fallback content, site facts
+public/.htaccess       Security and caching headers for the live host
+tests/                 Playwright end-to-end and accessibility tests
+firestore.rules        Recommended Firestore security rules (see SECURITY.md)
+out/                   Built static site, deployed by cPanel (.cpanel.yml)
 ```
 
-## ⚙️ Local Development
+## Develop
 
-1. **Clone the repository**:
-   ```bash
-   git clone https://github.com/your-username/portfolio-website.git
-   cd portfolio-website
-   ```
+```bash
+npm install
+npm run dev        # http://localhost:3000
+npm run lint
+npm run build      # writes the static site to out/
+npm test           # Playwright tests against out/ (run build first)
+```
 
-2. **Install dependencies**:
-   ```bash
-   npm install
-   ```
+First run of the tests on a new machine: `npx playwright install chromium`.
 
-3. **Configure Firebase**:
-   Ensure your `src/lib/firebase.js` is configured with your project credentials.
+## Deploy
 
-4. **Run the development server**:
-   ```bash
-   npm run dev
-   ```
-   Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
-
-## 🚢 Deployment (Namecheap cPanel)
-
-This project uses a highly optimized GitHub Actions workflow to deploy to Namecheap shared hosting using a Node.js Selector.
-
-### How it works:
-1. Pushing to the `main` branch triggers the `deploy.yml` workflow.
-2. Next.js creates an optimized `standalone` build.
-3. The workflow uses `lftp --parallel=10` to mirror the compiled files directly to the server, bypassing traditional FTP timeouts.
-4. A `restart.txt` marker is updated to force the cPanel Node.js passenger to reboot the app.
-
-### Required GitHub Secrets:
-To enable automated deployments, configure the following secrets in your GitHub repository:
-* `FTP_SERVER`: Your FTP host (e.g., `ftp.yourdomain.com`)
-* `FTP_USERNAME`: Your cPanel FTP username
-* `FTP_PASSWORD`: Your cPanel FTP password
-
----
-*Designed and built with AI assistance.*
+Deployment is from `main`. cPanel's Git Version Control pulls the repository
+and `.cpanel.yml` copies `out/` into `public_html`, so **every change must be
+committed together with a fresh `npm run build`** (the `out/` folder is
+tracked on purpose). CI checks the build and tests but does not deploy.

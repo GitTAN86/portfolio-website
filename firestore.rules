@@ -1,0 +1,80 @@
+rules_version = '2';
+
+// Recommended Firestore security rules for this portfolio.
+//
+// NOT deployed automatically. Paste into Firebase console → Firestore →
+// Rules (or run `firebase deploy --only firestore:rules`) after reading
+// SECURITY.md: these rules require every admin to sign in with Firebase
+// Auth, so the content-manager username/password login stops working
+// until those accounts are moved to Firebase Auth.
+//
+// Each admin's document in `users` must use their Firebase Auth UID as
+// its document ID and carry `role: "super_admin"` or `"content_manager"`.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function role() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+
+    function isStaff() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && role() in ['super_admin', 'content_manager'];
+    }
+
+    function isSuperAdmin() {
+      return isStaff() && role() == 'super_admin';
+    }
+
+    // Published site content is public; the draft and all edits are staff-only.
+    match /content/{docId} {
+      allow read: if docId == 'main' || isStaff();
+      allow write: if isStaff();
+    }
+
+    // Visitors may add an anonymous visit record, nothing else.
+    match /visits/{visitId} {
+      allow create: if request.resource.data.keys().hasOnly(
+                         ['userAgent', 'screenWidth', 'language', 'timeZone', 'timestamp'])
+                    && request.resource.data.userAgent is string
+                    && request.resource.data.userAgent.size() < 512;
+      allow read, delete: if isStaff();
+      allow update: if false;
+    }
+
+    // Visitors may send feedback; only staff can read it.
+    match /feedback/{feedbackId} {
+      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'message', 'timestamp'])
+                    && request.resource.data.message is string
+                    && request.resource.data.message.size() > 0
+                    && request.resource.data.message.size() < 5000
+                    && request.resource.data.name.size() < 200
+                    && request.resource.data.email.size() < 320;
+      allow read, delete: if isStaff();
+      allow update: if false;
+    }
+
+    // Admin accounts: never public. Users may read their own record;
+    // only super admins can create, change or remove accounts and roles.
+    match /users/{userId} {
+      allow read: if isSuperAdmin() || (signedIn() && request.auth.uid == userId);
+      allow write: if isSuperAdmin();
+    }
+
+    match /changelog/{entryId} {
+      allow read, create: if isStaff();
+      allow update, delete: if isSuperAdmin();
+    }
+
+    // Anything not listed above is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
