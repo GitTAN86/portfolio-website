@@ -8,12 +8,12 @@ import { GREETINGS } from "@/lib/journey/greetings";
  * with import(), so the name and chapters never wait for it. The render
  * loop stops while the globe is off screen or the tab is hidden.
  */
-export default function GlobeCanvas({ stops, activeIndex, cardOpen, onPinClick, onFail, onReady, onShow }) {
+export default function GlobeCanvas({ stops, activeIndex, cardOpen, onPinClick, onFail, onReady, onShow, onRunningChange }) {
   const canvasRef = useRef(null);
   const globeRef = useRef(null);
-  const latest = useRef({ stops, activeIndex, cardOpen, onPinClick, onFail, onReady, onShow });
+  const latest = useRef({ stops, activeIndex, cardOpen, onPinClick, onFail, onReady, onShow, onRunningChange });
   useEffect(() => {
-    latest.current = { stops, activeIndex, cardOpen, onPinClick, onFail, onReady, onShow };
+    latest.current = { stops, activeIndex, cardOpen, onPinClick, onFail, onReady, onShow, onRunningChange };
   });
 
   useEffect(() => {
@@ -27,8 +27,10 @@ export default function GlobeCanvas({ stops, activeIndex, cardOpen, onPinClick, 
     const syncRunning = () => {
       const globe = globeRef.current;
       if (!globe) return;
-      if (onScreen && document.visibilityState === "visible") globe.resume();
+      const running = onScreen && document.visibilityState === "visible";
+      if (running) globe.resume();
       else globe.pause();
+      latest.current.onRunningChange?.(running);
     };
 
     const start = async () => {

@@ -38,6 +38,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
   const [cardOpen, setCardOpen] = useState(false);
   const [globeReady, setGlobeReady] = useState(false);
   const [globeStop, setGlobeStop] = useState(null);
+  const [globeRunning, setGlobeRunning] = useState(false);
   const activeRef = useRef(0);
   const cardTriggerRef = useRef(null);
   const sectionRef = useRef(null);
@@ -205,6 +206,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
       data-active-index={safeIndex}
       data-card-open={cardOpen ? "true" : undefined}
       data-globe={!lite && globeReady ? "ready" : undefined}
+      data-globe-state={!lite && globeReady ? (globeRunning ? "running" : "paused") : undefined}
       data-globe-stop={!lite && globeReady ? globeStop ?? undefined : undefined}
       onKeyDown={onKeyDown}
     >
@@ -220,6 +222,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
                 onFail={reportContextLost}
                 onReady={() => setGlobeReady(true)}
                 onShow={setGlobeStop}
+                onRunningChange={setGlobeRunning}
               />
             </div>
           </div>

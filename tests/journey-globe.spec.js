@@ -110,3 +110,27 @@ test("stays within the bundle budget", async () => {
   expect(found).toBeGreaterThan(0);
   expect(total).toBeLessThanOrEqual(180 * 1024);
 });
+
+test("phone card is a bottom sheet", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.route(BLOCKED, (route) => route.abort());
+  await page.goto("/");
+  await page.locator(".journey-rail button").nth(5).click();
+  const card = page.locator(".journey-card");
+  // Measure once the slide-in has finished.
+  await card.evaluate((element) => Promise.all(element.getAnimations().map((animation) => animation.finished)));
+  const box = await card.boundingBox();
+  expect(Math.abs(box.y + box.height - 740)).toBeLessThanOrEqual(2);
+  expect(box.width).toBeGreaterThanOrEqual(358);
+});
+
+test("globe pauses when the tab is hidden", async ({ page }) => {
+  await page.route(BLOCKED, (route) => route.abort());
+  await page.goto("/");
+  await expect(page.locator("#journey")).toHaveAttribute("data-globe-state", "running");
+  await page.evaluate(() => {
+    Object.defineProperty(document, "visibilityState", { configurable: true, get: () => "hidden" });
+    document.dispatchEvent(new Event("visibilitychange"));
+  });
+  await expect(page.locator("#journey")).toHaveAttribute("data-globe-state", "paused");
+});

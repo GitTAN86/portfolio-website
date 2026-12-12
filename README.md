@@ -11,10 +11,21 @@ tested automatically for accessibility and regressions.
 **Product**
 - Five languages (English, Persian, German, Malay, Spanish) switchable in the
   header, including a full right-to-left layout for Persian.
-- Animated hero with a world map: greetings in 70 languages fly out from the
-  owner's home country, then the name, role and calls to action appear.
+- **The Journey**: the career told as a trip on a real-time 3D globe
+  (three.js). Scroll, the chapter rail, a globe pin or the keyboard (arrows,
+  0–9; mirrored in Persian) fly the camera from Chalus to Kuala Lumpur, out
+  along arcs to the APJ and EMEA markets, and on towards Europe. Chapters
+  open into cards with merger badges, count-up metrics and skills as
+  passport stamps; the last stop hands out the CVs as boarding passes and a
+  postcard opens the contact form.
+- A **Lite** timeline with the same content and no WebGL, chosen
+  automatically for reduced motion, weak devices, missing or lost WebGL,
+  and switchable in the header.
 - Admin portal (`/admin`) where content is edited, saved as a draft and
-  published without touching code, with a change log and rollback; visitor
+  published without touching code, with a change log and rollback; a
+  Journey editor for every stop (places, coordinates, text, bullets,
+  metrics, badges, arcs), the CV boarding passes (PDF upload), stamps,
+  projects and awards; visitor
   stats and feedback inbox with CSV/XLSX export; role-based access (super
   admin, content manager).
 
@@ -31,6 +42,12 @@ tested automatically for accessibility and regressions.
 - Next.js 16 App Router with `output: 'export'`: a fully static site that
   reads its content from Firestore at runtime and falls back to built-in
   content if the CMS is unreachable.
+- The globe is plain three.js loaded with `import()` after first paint
+  (≈136 KB gzipped, budget 180 KB, checked in CI): a dotted Earth sampled
+  from a Natural Earth land mask (`npm run land-mask`), fresnel atmosphere,
+  great-circle arcs, capped pixel ratio, and a render loop that pauses when
+  the globe is off screen or the tab is hidden. All chapter text stays in
+  the HTML for screen readers and search engines; the canvas is decorative.
 - GSAP + ScrollTrigger animations that respect `prefers-reduced-motion`.
 - Accessibility to WCAG 2.2 AA: semantic landmarks, skip link, labelled
   controls, native `<dialog>`, 24px touch targets, visible focus, contrast.
@@ -46,7 +63,7 @@ tested automatically for accessibility and regressions.
 
 ## Tech stack
 
-Next.js 16 · React 19 · GSAP · Firebase (Firestore, Auth, Storage) ·
+Next.js 16 · React 19 · three.js · GSAP · Firebase (Firestore, Auth, Storage) ·
 EmailJS · Google Gemini API · Playwright · axe-core · GitHub Actions ·
 cPanel (LiteSpeed) behind Cloudflare
 
@@ -55,12 +72,17 @@ cPanel (LiteSpeed) behind Cloudflare
 ```text
 src/
   app/
-    page.js            Home page (hero, skills, layout, animations)
+    page.js            Home page (journey, about, skills, projects, contact)
     layout.js          Metadata, JSON-LD, fonts
     admin/             CMS portal (client-side, Firebase Auth)
     robots.txt, sitemap.js, opengraph-image.jpg
-  components/          Header, About slider, Experience, Footer, dialogs…
+  components/          Header, About slider, Projects, Footer, dialogs…
+    journey/           The Journey: chapters, rail, card, Lite, globe/
+    admin/             Journey editor
   lib/                 Firebase setup, CMS fallback content, site facts
+    journey/           Journey content model, defaults, globe maths
+scripts/               Land-mask generator for the globe
+public/journey/        Land mask image
 public/.htaccess       Security and caching headers for the live host
 tests/                 Playwright end-to-end and accessibility tests
 firestore.rules        Recommended Firestore security rules (see SECURITY.md)

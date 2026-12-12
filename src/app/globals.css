@@ -241,22 +241,6 @@ h4 {
     padding: 100px 0;
 }
 
-/* Hero Section */
-.hero {
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    position: relative;
-}
-
-.hero-content {
-    max-width: 800px;
-    animation: slideUpFade 1s ease forwards;
-}
-
 .greeting {
     font-size: 1.5rem;
     color: var(--color-primary);
@@ -480,87 +464,6 @@ h4 {
 .skill-card p {
     font-size: 1rem;
     color: var(--color-text-muted);
-}
-
-/* Experience Timeline */
-.timeline {
-    position: relative;
-    max-width: 900px;
-    margin: 0 auto;
-}
-
-.timeline::before {
-    content: '';
-    position: absolute;
-    top: 10px;
-    /* Starts exactly at the center of the first dot (latest experience, now at top: 0) */
-    left: 20px;
-    width: 2px;
-    height: calc(100% - 10px);
-    background: linear-gradient(to bottom, var(--color-primary), var(--color-tertiary));
-}
-
-.timeline-item {
-    position: relative;
-    margin-bottom: 40px;
-    padding-left: 60px;
-}
-
-.timeline-dot {
-    position: absolute;
-    left: 11px;
-    top: 0;
-    /* Aligned exactly at the same level as the top of the experience card */
-    width: 20px;
-    height: 20px;
-    background: var(--color-bg);
-    border: 3px solid var(--color-primary);
-    border-radius: 50%;
-    box-shadow: 0 0 10px var(--color-primary);
-}
-
-.timeline-content h3 {
-    color: var(--color-primary);
-    font-size: 1.5rem;
-    margin-bottom: 0.2rem;
-}
-
-.timeline-content h4 {
-    color: var(--color-text-muted);
-    font-weight: 400;
-    margin-bottom: 0.5rem;
-}
-
-.timeline-date {
-    display: inline-block;
-    padding: 4px 12px;
-    background: rgba(177, 0, 255, 0.1);
-    color: var(--color-tertiary);
-    border-radius: 20px;
-    font-size: 0.9rem;
-    margin-bottom: 1.5rem;
-}
-
-.timeline-content ul {
-    list-style-type: none;
-}
-
-.timeline-content li {
-    margin-bottom: 0.8rem;
-    position: relative;
-    padding-left: 20px;
-    color: var(--color-text-muted);
-}
-
-.timeline-content li::before {
-    content: '▹';
-    position: absolute;
-    left: 0;
-    color: var(--color-tertiary);
-}
-
-.timeline-content strong {
-    color: var(--color-text);
 }
 
 /* Footer Section */
@@ -811,18 +714,6 @@ h4 {
 
     .glass-card {
         padding: 1.5rem;
-    }
-
-    .timeline::before {
-        left: 15px;
-    }
-
-    .timeline-dot {
-        left: 6px;
-    }
-
-    .timeline-item {
-        padding-left: 45px;
     }
 
     .floating-btn {
@@ -1325,20 +1216,6 @@ body.theme-4 .world-map-svg-container path {
         transform: translate(-50%, -50%) scale(1);
     }
 }
-
-/* ── Word Cloud Span Interactive Hover Effects ── */
-.hello-word {
-    transition: color 0.25s ease, transform 0.25s cubic-bezier(0.25, 1, 0.5, 1), text-shadow 0.25s ease, opacity 0.25s ease, filter 0.25s ease !important;
-}
-
-.hello-word:hover {
-    color: #ffffff !important;
-    transform: scale(1.35) !important;
-    opacity: 1 !important;
-    text-shadow: 0 0 15px rgba(255, 255, 255, 0.95), 0 0 30px var(--color-primary, #4285F4) !important;
-    filter: drop-shadow(0 0 10px var(--color-primary, #4285F4)) !important;
-    z-index: 1000 !important;
-}
 /* Darker than --color-primary so white text on it passes WCAG AA (5.37:1). */
 :root {
     --color-action: #1967D2;
@@ -1535,29 +1412,6 @@ body.theme-4 .form-status--failed { color: #F28B82; }
     }
 }
 
-/* ── Hero intro (first screen) ─────────────────────────────── */
-/* Soft halo so the word cloud behind never competes with the text. */
-.hero-intro::before {
-    content: "";
-    position: absolute;
-    inset: -10% -14%;
-    z-index: -1;
-    background: radial-gradient(closest-side, var(--color-bg) 55%, transparent);
-    opacity: 0.9;
-    pointer-events: none;
-}
-
-.hero-intro .headline {
-    max-width: 46ch;
-    margin-bottom: 28px;
-    text-wrap: pretty;
-}
-
-.hero-intro .name,
-.hero-intro .tagline {
-    text-wrap: balance;
-}
-
 /* #b100ff on the dark themes is 2.26:1; this tint is 4.64:1 on #2C3E50. */
 body.theme-3 .tagline,
 body.theme-4 .tagline {
@@ -1622,12 +1476,6 @@ body.theme-4 .tagline {
     .hero-actions .cta-btn {
         width: 100%;
     }
-}
-
-@media (max-width: 480px) {
-    .hero-intro .name { font-size: 2.4rem; }
-    .hero-intro .tagline { font-size: 1.25rem; }
-    .hero-intro .headline { font-size: 1rem; margin-bottom: 20px; }
 }
 
 /* ── Site header & navigation ──────────────────────────────── */
@@ -1802,7 +1650,6 @@ html {
     }
 }
 
-
 .site-header__lang .lang-switcher-select {
     min-height: 40px;
 }
@@ -1810,11 +1657,6 @@ html {
 .site-header__lang .lang-switcher-select:focus-visible {
     outline: 3px solid var(--color-primary);
     outline-offset: 2px;
-}
-
-/* Keep hero content clear of the fixed header. */
-#hero > div:first-child {
-    padding-top: var(--header-height);
 }
 /* ── Reduced motion (WCAG 2.3.3) ───────────────────────────── */
 /* Keep fades that help orientation; drop movement, looping and blur. */
@@ -1850,7 +1692,6 @@ html {
         animation: none;
     }
 }
-
 
 /* About slider dots: a 24px tap target with a small pill drawn inside. */
 .about-dot {
@@ -2440,13 +2281,33 @@ html {
         clip-path: inset(50%);
     }
 
+    /* The card is a bottom sheet on phones. */
     .journey-card {
         top: auto;
-        bottom: 0.75rem;
-        inset-inline: 0.75rem;
+        bottom: 0;
+        inset-inline: 0;
         width: auto;
-        max-height: 70svh;
+        max-height: 75vh;
+        max-height: 75svh;
+        padding-bottom: calc(1.75rem + env(safe-area-inset-bottom));
+        border-radius: 20px 20px 0 0;
         transform: none;
+        box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.5);
+    }
+
+    .journey-card::before {
+        content: "";
+        display: block;
+        width: 40px;
+        height: 4px;
+        margin: -0.75rem auto 1rem;
+        border-radius: 2px;
+        background: rgba(255, 255, 255, 0.3);
+    }
+
+    body:has(#journey[data-card-open]) .floating-btn,
+    body:has(#journey[data-card-open]) .admin-link-btn {
+        visibility: hidden;
     }
 
     @keyframes journeyCardIn {
