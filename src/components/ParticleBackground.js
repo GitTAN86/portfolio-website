@@ -150,24 +150,35 @@ export default function ParticleBackground() {
             }
         }
 
-        function animate() {
-            // "Milky" trail effect: Instead of clearRect, we draw a faint rectangle to leave trails
-            // However, the original code used clearRect and shadowBlur.
-            // I'll stick to the original clearRect for maximum "Antigravity" crispness.
+        const drawFrame = () => {
             ctx.clearRect(0, 0, canvas.width, canvas.height);
             for (let i = 0; i < particlesArray.length; i++) {
                 particlesArray[i].update();
                 particlesArray[i].draw();
             }
+        };
+
+        function animate() {
+            drawFrame();
             animationFrameId = requestAnimationFrame(animate);
         }
 
+        // Reduced motion: draw the particles once as a still pattern.
+        const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const start = () => {
+            cancelAnimationFrame(animationFrameId);
+            if (motionQuery.matches) drawFrame();
+            else animate();
+        };
+        motionQuery.addEventListener('change', start);
+
         init();
-        animate();
+        start();
 
         const handleResize = () => {
             setCanvasSize();
             init();
+            if (motionQuery.matches) drawFrame();
         };
 
         window.addEventListener('resize', handleResize);
@@ -176,6 +187,7 @@ export default function ParticleBackground() {
             window.removeEventListener('mousemove', handleMouseMove);
             window.removeEventListener('touchmove', handleTouchMove);
             window.removeEventListener('touchend', handleTouchEnd);
+            motionQuery.removeEventListener('change', start);
             cancelAnimationFrame(animationFrameId);
         }
     }, []);

@@ -1816,3 +1816,38 @@ html {
 #hero > div:first-child {
     padding-top: var(--header-height);
 }
+/* ── Reduced motion (WCAG 2.3.3) ───────────────────────────── */
+/* Keep fades that help orientation; drop movement, looping and blur. */
+@media (prefers-reduced-motion: reduce) {
+    html {
+        scroll-behavior: auto;
+    }
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    /* Sections appear in place instead of scaling and sliding in. */
+    .scroll-section,
+    .scroll-section.is-visible,
+    .scroll-section.is-past {
+        opacity: 1;
+        transform: none;
+    }
+
+    .glass-card:hover,
+    .cta-btn:hover,
+    .social-icon:hover {
+        transform: none;
+    }
+
+    .img-glow {
+        animation: none;
+    }
+}
+
