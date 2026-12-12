@@ -10,6 +10,8 @@ import ChapterContent from "./ChapterContent";
 import ChapterRail from "./ChapterRail";
 import ChapterCard from "./ChapterCard";
 import JourneyLite from "./JourneyLite";
+import GlobeCanvas from "./GlobeCanvas";
+import { reportContextLost } from "@/lib/journey/useLiteMode";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -26,7 +28,7 @@ const SCROLL_LOCK_MS = 2000;
  * search engines, Lite mode); the globe behind it (Task 3) only follows the
  * active chapter. Scroll, the rail, a globe pin or the keyboard move it.
  */
-export default function Journey({ data, locale, lite, onActiveChange, children }) {
+export default function Journey({ data, locale, lite, onActiveChange }) {
   const journey = data.journey;
   const stops = useMemo(() => (journey?.enabled ? visibleStops(journey) : []), [journey]);
   const labels = journeyLabels(locale);
@@ -34,6 +36,8 @@ export default function Journey({ data, locale, lite, onActiveChange, children }
 
   const [activeIndex, setActiveIndex] = useState(0);
   const [cardOpen, setCardOpen] = useState(false);
+  const [globeReady, setGlobeReady] = useState(false);
+  const [globeStop, setGlobeStop] = useState(null);
   const activeRef = useRef(0);
   const cardTriggerRef = useRef(null);
   const sectionRef = useRef(null);
@@ -199,13 +203,23 @@ export default function Journey({ data, locale, lite, onActiveChange, children }
       data-active-stop={activeStop?.id}
       data-active-index={safeIndex}
       data-card-open={cardOpen ? "true" : undefined}
+      data-globe={!lite && globeReady ? "ready" : undefined}
+      data-globe-stop={!lite && globeReady ? globeStop ?? undefined : undefined}
       onKeyDown={onKeyDown}
     >
       {!lite && showStory && (
         <>
           <div className="journey-stage">
             <div className="journey-globe-slot" aria-hidden="true">
-              {children}
+              <GlobeCanvas
+                stops={stops}
+                activeIndex={safeIndex}
+                cardOpen={cardOpen}
+                onPinClick={(index) => openCard(index, null)}
+                onFail={reportContextLost}
+                onReady={() => setGlobeReady(true)}
+                onShow={setGlobeStop}
+              />
             </div>
           </div>
           <div className="journey-hud">

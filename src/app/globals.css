@@ -1966,6 +1966,10 @@ html {
     text-align: center;
 }
 
+.journey--globe .journey-intro {
+    background: radial-gradient(ellipse 60% 45% at 50% 48%, rgba(5, 8, 20, 0.7), transparent 75%);
+}
+
 .journey--intro-only .journey-intro,
 .journey--lite .journey-intro {
     min-height: auto;
@@ -2404,6 +2408,27 @@ html {
     .journey-rail ol {
         flex-direction: row;
         justify-content: center;
+        width: fit-content;
+        margin: 0 auto;
+        padding: 4px 6px;
+        border-radius: 999px;
+        background: rgba(5, 8, 20, 0.8);
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+    }
+
+    .journey-rail__button {
+        min-height: 36px;
+    }
+
+    /* Teasers stay short on phones; the card and Lite show everything. */
+    .journey--globe .journey-chapter__highlights {
+        display: none;
+    }
+
+    .journey--globe .journey-chapter {
+        min-height: 100vh;
+        min-height: 100svh;
     }
 
     .journey-rail__label {
@@ -2434,4 +2459,16 @@ html {
     .journey-card {
         animation: none;
     }
+}
+
+.journey-globe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    cursor: grab;
+    touch-action: pan-y;
+}
+
+.journey-globe:active {
+    cursor: grabbing;
 }

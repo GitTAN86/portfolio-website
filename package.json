@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --ignore-pattern src/app/admin/page.js",
-    "test": "playwright test"
+    "test": "playwright test",
+    "land-mask": "node scripts/build-land-mask.mjs"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
@@ -18,6 +19,7 @@
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
+    "three": "^0.187.0",
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
@@ -25,6 +27,8 @@
     "@playwright/test": "^1.63.0",
     "eslint": "^9",
     "eslint-config-next": "16.5.1",
-    "serve-handler": "^6.1.8"
+    "serve-handler": "^6.1.8",
+    "topojson-client": "^3.1.0",
+    "world-atlas": "^2.0.2"
   }
 }
