@@ -161,7 +161,7 @@ export default function About({ data, locale }) {
                                 onTouchStart={(e) => e.stopPropagation()}
                                 aria-label="Previous Slide"
                             >
-                                <i className="fa-solid fa-chevron-left"></i>
+                                <i className="fa-solid fa-chevron-left" aria-hidden="true"></i>
                             </button>
 
                             <div className="coverflow-track">
@@ -215,7 +215,7 @@ export default function About({ data, locale }) {
                                 onTouchStart={(e) => e.stopPropagation()}
                                 aria-label="Next Slide"
                             >
-                                <i className="fa-solid fa-chevron-right"></i>
+                                <i className="fa-solid fa-chevron-right" aria-hidden="true"></i>
                             </button>
                         </div>
 
