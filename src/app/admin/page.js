@@ -1370,6 +1370,7 @@ Please edit the context text according to the instructions. Ensure you keep the 
                     City: v.city || 'Unknown',
                     Region: v.region || 'Unknown',
                     Country: v.country || 'Unknown',
+                    TimeZone: v.timeZone || 'Unknown',
                     UserAgent: v.userAgent,
                     Language: v.language,
                     ScreenWidth: v.screenWidth
@@ -2861,7 +2862,7 @@ Please edit the context text according to the instructions. Ensure you keep the 
                                     {rawVisits.slice(0, 10).map((v, i) => (
                                         <tr key={i} style={{ borderBottom: '1px solid rgba(255,255,255,0.03)' }}>
                                             <td style={{ padding: '12px 15px', fontSize: '0.85rem' }}>{v.formattedDate}</td>
-                                            <td style={{ padding: '12px 15px' }}>{v.city || 'Unknown'}, {v.country || ''}</td>
+                                            <td style={{ padding: '12px 15px' }}>{v.city ? `${v.city}, ${v.country || ''}` : (v.timeZone || 'Unknown')}</td>
                                             <td style={{ padding: '12px 15px', fontFamily: 'monospace', color: '#4285F4' }}>{v.ip || '---'}</td>
                                         </tr>
                                     ))}
