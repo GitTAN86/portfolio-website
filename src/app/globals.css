@@ -1534,3 +1534,98 @@ body.theme-4 .form-status--failed { color: #F28B82; }
         padding-bottom: 96px;
     }
 }
+
+/* ── Hero intro (first screen) ─────────────────────────────── */
+/* Soft halo so the word cloud behind never competes with the text. */
+.hero-intro::before {
+    content: "";
+    position: absolute;
+    inset: -10% -14%;
+    z-index: -1;
+    background: radial-gradient(closest-side, var(--color-bg) 55%, transparent);
+    opacity: 0.9;
+    pointer-events: none;
+}
+
+.hero-intro .headline {
+    max-width: 46ch;
+    margin-bottom: 28px;
+    text-wrap: pretty;
+}
+
+.hero-intro .name,
+.hero-intro .tagline {
+    text-wrap: balance;
+}
+
+/* #b100ff on the dark themes is 2.26:1; this tint is 4.64:1 on #2C3E50. */
+body.theme-3 .tagline,
+body.theme-4 .tagline {
+    color: #D08CFF;
+}
+
+.hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 16px;
+    pointer-events: auto;
+}
+
+.hero-actions .cta-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 12px 28px;
+    color: var(--color-text);
+    border: 2px solid color-mix(in srgb, var(--color-text) 60%, transparent);
+    background: transparent;
+    font-size: 1rem;
+    text-transform: none;
+    box-shadow: none;
+}
+
+.hero-actions .cta-btn:hover {
+    color: var(--color-text);
+    border-color: var(--color-text);
+    background: color-mix(in srgb, var(--color-text) 10%, transparent);
+    box-shadow: none;
+}
+
+.hero-actions .cta-btn--primary,
+.hero-actions .cta-btn--primary:hover {
+    color: #fff;
+    border-color: var(--color-action);
+    background: var(--color-action);
+}
+
+.hero-actions .cta-btn--primary:hover {
+    border-color: #1557B0;
+    background: #1557B0;
+    box-shadow: 0 6px 18px rgba(25, 103, 210, 0.35);
+}
+
+.hero-actions .cta-btn:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: 3px;
+}
+
+@media (max-width: 768px) {
+    .hero-actions {
+        width: 100%;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .hero-actions .cta-btn {
+        width: 100%;
+    }
+}
+
+@media (max-width: 480px) {
+    .hero-intro .name { font-size: 2.4rem; }
+    .hero-intro .tagline { font-size: 1.25rem; }
+    .hero-intro .headline { font-size: 1rem; margin-bottom: 20px; }
+}
