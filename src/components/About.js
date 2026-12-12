@@ -3,7 +3,6 @@ import { useState, useEffect, useRef } from "react";
 export default function About({ data, locale }) {
     const [activeIndex, setActiveIndex] = useState(0);
     const [displayedIndex, setDisplayedIndex] = useState(0);
-    const [isTransitioningText, setIsTransitioningText] = useState(false);
     const [isDragging, setIsDragging] = useState(false);
     const dragStartX = useRef(0);
     const hasDragged = useRef(false);
@@ -69,12 +68,12 @@ export default function About({ data, locale }) {
         };
     });
 
-    // Synced Text panel fade-out then fade-in transition
+    // Text panel fades out while the shown slide lags the active one, then
+    // swaps in the new text once the fade-out has finished.
+    const isTransitioningText = displayedIndex !== activeIndex;
     useEffect(() => {
-        setIsTransitioningText(true);
         const timer = setTimeout(() => {
             setDisplayedIndex(activeIndex);
-            setIsTransitioningText(false);
         }, 220); // Syncs with fade-out speed
 
         return () => clearTimeout(timer);
@@ -231,16 +230,9 @@ export default function About({ data, locale }) {
                             {slides.map((_, index) => (
                                 <button
                                     key={index}
-                                    style={{
-                                        width: activeIndex === index ? "24px" : "8px",
-                                        height: "8px",
-                                        borderRadius: "4px",
-                                        backgroundColor: activeIndex === index ? "var(--color-primary)" : "var(--color-text-muted)",
-                                        border: "none",
-                                        outline: "none",
-                                        cursor: "pointer",
-                                        transition: "all 0.3s ease"
-                                    }}
+                                    type="button"
+                                    className="about-dot"
+                                    aria-current={activeIndex === index ? "true" : undefined}
                                     onClick={() => setActiveIndex(index)}
                                     aria-label={`Go to slide ${index + 1}`}
                                 />

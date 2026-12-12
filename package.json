@@ -20,7 +20,10 @@
     "xlsx": "https://cdn.sheetjs.com/xlsx-0.20.3/xlsx-0.20.3.tgz"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@playwright/test": "^1.63.0",
     "eslint": "^9",
-    "eslint-config-next": "16.5.1"
+    "eslint-config-next": "16.5.1",
+    "serve-handler": "^6.1.8"
   }
 }
