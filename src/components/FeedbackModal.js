@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
@@ -12,22 +12,40 @@ export default function FeedbackModal() {
     const dialogRef = useRef(null);
     const triggerRef = useRef(null);
     const closeTimerRef = useRef(null);
+    // Whatever opened the dialog gets focus back (the floating button, or
+    // the journey's postcard via the "open-feedback" event).
+    const returnFocusRef = useRef(null);
 
     const [status, setStatus] = useState("idle"); // idle | sending | sent | failed
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
 
-    const openDialog = () => {
+    const openDialog = (returnFocusTo) => {
+        const dialog = dialogRef.current;
+        if (!dialog || dialog.open) return;
+        returnFocusRef.current = returnFocusTo || triggerRef.current;
         setStatus("idle");
-        dialogRef.current?.showModal();
+        dialog.showModal();
     };
+
+    useEffect(() => {
+        const onOpenRequest = (event) => {
+            const dialog = dialogRef.current;
+            if (!dialog || dialog.open) return;
+            returnFocusRef.current = event.detail?.returnFocusTo || triggerRef.current;
+            setStatus("idle");
+            dialog.showModal();
+        };
+        window.addEventListener("open-feedback", onOpenRequest);
+        return () => window.removeEventListener("open-feedback", onOpenRequest);
+    }, []);
 
     const closeDialog = () => dialogRef.current?.close();
 
     const handleClose = () => {
         clearTimeout(closeTimerRef.current);
-        triggerRef.current?.focus();
+        (returnFocusRef.current?.isConnected ? returnFocusRef.current : triggerRef.current)?.focus();
     };
 
     // A click on the dialog element itself (not its content) is a click on the backdrop.
@@ -71,7 +89,7 @@ export default function FeedbackModal() {
 
     return (
         <>
-            <button ref={triggerRef} type="button" className="floating-btn" onClick={openDialog}>
+            <button ref={triggerRef} type="button" className="floating-btn" onClick={() => openDialog()}>
                 <i className="fa-solid fa-comment-dots" aria-hidden="true"></i>
                 <span className="floating-btn__label">Feedback</span>
             </button>

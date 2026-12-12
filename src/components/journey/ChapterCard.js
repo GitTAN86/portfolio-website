@@ -4,7 +4,7 @@ import ChapterContent from "./ChapterContent";
 // All the details of the active chapter, opened from the rail (or a globe
 // pin). Takes focus when it opens; Escape or the close button hands focus
 // back to whatever opened it (handled by Journey).
-export default function ChapterCard({ stop, locale, closeLabel, onClose }) {
+export default function ChapterCard({ stop, locale, closeLabel, onClose, extras }) {
   const cardRef = useRef(null);
 
   useEffect(() => {
@@ -24,7 +24,7 @@ export default function ChapterCard({ stop, locale, closeLabel, onClose }) {
         <i className="fa-solid fa-xmark" aria-hidden="true"></i>
         <span className="visually-hidden">{closeLabel}</span>
       </button>
-      <ChapterContent stop={stop} locale={locale} detail="full" headingId="journey-card-title" />
+      <ChapterContent stop={stop} locale={locale} detail="full" headingId="journey-card-title" extras={extras} />
     </div>
   );
 }

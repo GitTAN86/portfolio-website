@@ -11,6 +11,7 @@ import Footer from "@/components/Footer";
 import FeedbackModal from "@/components/FeedbackModal";
 import AdminLink from "@/components/AdminLink";
 import Journey from "@/components/journey/Journey";
+import Projects, { hasProjectsSection } from "@/components/Projects";
 import { useLiteMode } from "@/lib/journey/useLiteMode";
 import { journeyLabels } from "@/lib/journey/labels";
 import { DEFAULT_CMS_DATA } from "@/lib/defaultContent";
@@ -307,10 +308,11 @@ export default function Home() {
     "journey",
     data.sectionVisibility?.about !== false && "about",
     data.sectionVisibility?.skills !== false && "skills",
+    hasProjectsSection(data.journey) && "projects",
     "contact",
   ]
     .filter(Boolean)
-    .map((id) => ({ id, label: headerLabels[id] }));
+    .map((id) => ({ id, label: id === "projects" ? journeyLabels(locale).projects : headerLabels[id] }));
 
   const themes = data.themes || {
     theme1: { bg: "#F9F9FB", text: "#202124", textMuted: "#5f6368", primary: "#4285F4", secondary: "#EA4335", tertiary: "#b100ff" },
@@ -482,6 +484,8 @@ export default function Home() {
           </div>
         </section>
       )}
+
+      <Projects journey={data.journey} locale={locale} />
 
       {/* ── DOWNSTREAM CONTENT ── */}
       <main className="content-wrapper">

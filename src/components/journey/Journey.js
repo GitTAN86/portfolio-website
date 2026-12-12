@@ -191,6 +191,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
   useEffect(() => () => clearTimeout(scrollLockRef.current), []);
 
   const name = text(journey?.intro?.title) || text(data.heroName);
+  const extrasFor = (index) => ({ journey, cvUrl: data.cvUrl, name, labels, from: stops[index - 1] });
   const subtitle = text(journey?.intro?.subtitle) || text(data.heroTagline);
   const headline = text(data.heroHeadline);
 
@@ -232,7 +233,13 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
               onSelect={openCard}
             />
             {cardOpen && activeStop && (
-              <ChapterCard stop={activeStop} locale={locale} closeLabel={labels.close} onClose={closeCard} />
+              <ChapterCard
+                stop={activeStop}
+                locale={locale}
+                closeLabel={labels.close}
+                onClose={closeCard}
+                extras={extrasFor(safeIndex)}
+              />
             )}
           </div>
         </>
@@ -267,7 +274,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
           )}
         </div>
 
-        {showStory && lite && <JourneyLite stops={stops} locale={locale} />}
+        {showStory && lite && <JourneyLite stops={stops} locale={locale} extrasFor={extrasFor} />}
 
         {showStory && !lite && (
           <ol className="journey-chapters" aria-label={labels.story}>
@@ -279,7 +286,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
                 data-kind={stop.kind}
               >
                 <article className="journey-chapter__panel glass-card">
-                  <ChapterContent stop={stop} locale={locale} detail="teaser" />
+                  <ChapterContent stop={stop} locale={locale} detail="teaser" extras={extrasFor(index)} />
                   <button
                     type="button"
                     className="journey-chapter__more"

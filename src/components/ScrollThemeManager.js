@@ -78,6 +78,7 @@ export default function ScrollThemeManager({ overrideTheme }) {
                         'journey': 'theme-4',
                         'about': 'theme-2',
                         'skills': 'theme-3',
+                        'projects': 'theme-3',
                         'experience': 'theme-4',
                         'contact': 'theme-4'
                     };
