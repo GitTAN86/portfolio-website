@@ -3,6 +3,8 @@
 // whenever Firestore is slow or down, so it must be real, never placeholder.
 // Images point at local copies in public/images; the CV stays on Firebase.
 
+import { DEFAULT_JOURNEY } from "./journey/defaults.js";
+
 export const DEFAULT_CMS_DATA = {
   "heroName": {
     "ms": "Bahman Noushabadi",
@@ -398,5 +400,6 @@ export const DEFAULT_CMS_DATA = {
   "skillsFontFamily": "'Outfit', sans-serif",
   "skillsTextAlign": "center",
   "experienceFontFamily": "'Outfit', sans-serif",
-  "experienceTextAlign": "justify"
+  "experienceTextAlign": "justify",
+  "journey": DEFAULT_JOURNEY
 };

@@ -13,6 +13,8 @@ import FeedbackModal from "@/components/FeedbackModal";
 import AdminLink from "@/components/AdminLink";
 import WorldMapSVG from "@/components/WorldMapSVG";
 import { DEFAULT_CMS_DATA } from "@/lib/defaultContent";
+import { DEFAULT_JOURNEY } from "@/lib/journey/defaults";
+import { normalizeJourney } from "@/lib/journey/normalize";
 import { scrollToSection } from "@/lib/scrollToSection";
 
 if (typeof window !== "undefined") {
@@ -186,7 +188,7 @@ const parseAboutSlides = (arr, customLangs = null) => {
 };
 
 export default function Home() {
-  const [data, setData] = useState(DEFAULT_CMS_DATA);
+  const [data, setData] = useState(() => ({ ...DEFAULT_CMS_DATA, journey: normalizeJourney(undefined, DEFAULT_JOURNEY) }));
   const [isMobile, setIsMobile] = useState(false);
   const [locale, setLocale] = useState("en");
 
@@ -311,7 +313,8 @@ export default function Home() {
           experienceFontFamily: ex(f.experienceFontFamily) || DEFAULT_CMS_DATA.experienceFontFamily,
           experienceTextAlign: ex(f.experienceTextAlign) || DEFAULT_CMS_DATA.experienceTextAlign,
           supportedLanguages: loadedLangs,
-          enabledLanguages: loadedEnabled
+          enabledLanguages: loadedEnabled,
+          journey: normalizeJourney(ex(f.journey), DEFAULT_JOURNEY, loadedLangs)
         });
       } catch (e) {
         console.warn("CMS fetch failed, using defaults:", e);
