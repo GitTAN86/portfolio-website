@@ -349,12 +349,14 @@ export function createGlobe(canvas, { stops, greetings = [], onPinClick, onConte
     return base * aspectBoost;
   };
 
-  // Where the globe sits on screen. On the intro it rises from the bottom
-  // like a horizon under the name; on chapters it sits beside the text.
+  // Where the globe sits on screen. On the start screen it sits beside the
+  // passport (inline-end on wide screens, above it on phones); on chapters
+  // it sits beside the text.
   const shiftFor = () => {
     const rtl = document.documentElement.dir === "rtl" ? -1 : 1;
     const intro = !currentStops[activeIndex] || currentStops[activeIndex].kind === "intro";
-    if (intro) return { x: 0, y: size.width < 768 ? -0.3 : -0.36 };
+    // (Measured: a positive y offset moves the globe up the screen.)
+    if (intro) return size.width < 768 ? { x: 0, y: 0.22 } : { x: -0.24 * rtl, y: 0 };
     if (size.width < 768) return { x: 0, y: 0.2 };
     // Panels sit on the inline-start side, the card on the inline-end side.
     return { x: (layout.cardOpen ? 0.24 : -0.18) * rtl, y: 0 };
@@ -418,6 +420,20 @@ export function createGlobe(canvas, { stops, greetings = [], onPinClick, onConte
     dotMaterial.uniforms.uSize.value = (isPhone ? 5 : 6) * renderer.getPixelRatio() * (height / 800);
     Object.assign(shift, shiftFor());
     view.distance = distanceFor(currentStops[activeIndex]);
+  };
+
+  // Where the globe is drawn (centre and radius in canvas pixels), written
+  // to the canvas for layout checks and tests: data-disc="x,y,r".
+  let frameCount = 0;
+  const discCentre = new Vector3();
+  const discEdge = new Vector3();
+  const reportDisc = () => {
+    discCentre.set(0, 0, 0).project(camera);
+    discEdge.setFromMatrixColumn(camera.matrixWorld, 0).normalize().project(camera);
+    const x = ((discCentre.x + 1) / 2) * size.width;
+    const y = ((1 - discCentre.y) / 2) * size.height;
+    const r = Math.hypot(((discEdge.x + 1) / 2) * size.width - x, ((1 - discEdge.y) / 2) * size.height - y);
+    canvas.dataset.disc = `${Math.round(x)},${Math.round(y)},${Math.round(r)}`;
   };
 
   // ── Pointer: parallax tilt, drag to turn, click a pin ─────────────────
@@ -525,10 +541,11 @@ export function createGlobe(canvas, { stops, greetings = [], onPinClick, onConte
     greetingSprites.forEach((sprite) => {
       const { phase, angle } = sprite.userData;
       const cycle = (t * 0.12 + phase) % 1;
-      const spread = 0.05 + cycle * 0.55;
+      // Kept close to the globe so they never drift over the page's text.
+      const spread = 0.05 + cycle * 0.35;
       sprite.position
         .copy(iran)
-        .multiplyScalar(1.03 + cycle * 0.5)
+        .multiplyScalar(1.03 + cycle * 0.3)
         .addScaledVector(tangentA, Math.cos(angle) * spread)
         .addScaledVector(tangentB, Math.sin(angle) * spread);
       sprite.material.opacity = greetingState.strength * Math.sin(cycle * Math.PI) * 0.7;
@@ -537,6 +554,7 @@ export function createGlobe(canvas, { stops, greetings = [], onPinClick, onConte
 
     applyCamera();
     renderer.render(scene, camera);
+    if (++frameCount % 15 === 0) reportDisc();
   };
 
   const resume = () => {

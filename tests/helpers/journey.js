@@ -2,7 +2,15 @@
 
 export const BLOCKED = /firestore\.googleapis\.com|firebasestorage\.googleapis\.com|identitytoolkit|securetoken|api\.emailjs\.com/;
 
-export const blockFirebase = (page) => page.route(BLOCKED, (route) => route.abort());
+// Runs against `npm run dev` set PW_DEV_SERVER=1. The dev server only starts
+// when it can reach the CMS, so nothing is blocked there except email; the
+// visit counter is told this browser was already counted, so test runs
+// never add visits to the owner's statistics.
+export const blockFirebase = async (page) => {
+  if (!process.env.PW_DEV_SERVER) return page.route(BLOCKED, (route) => route.abort());
+  await page.addInitScript(() => sessionStorage.setItem("visitTracked", "true"));
+  return page.route(/api\.emailjs\.com/, (route) => route.abort());
+};
 
 export const nextFrames = (page, count = 2) =>
   page.evaluate(
@@ -60,7 +68,11 @@ export const openChapter = async (page, index) => {
   await page.locator("#journey[data-card-open]").waitFor();
 };
 
-export const waitForStage = (page) => page.locator(".journey-stage").waitFor({ state: "attached" });
+// The stage is in the first (static) HTML; wait until React runs the Journey.
+export const waitForStage = async (page) => {
+  await page.locator("#journey[data-ready]").waitFor({ state: "attached", timeout: 60000 });
+  await page.locator(".journey-stage").waitFor({ state: "attached" });
+};
 
 export const openNavIfCollapsed = async (page) => {
   const toggle = page.locator(".site-header__toggle");
@@ -81,8 +93,13 @@ export const middleChapterIndex = (page) =>
     return index;
   });
 
-// Waits until the page has stopped scrolling for `quiet` ms.
-export const waitForScrollEnd = async (page, quiet = 400, timeout = 6000) => {
+// Waits until no Journey trip is under way and the page has stopped
+// scrolling for `quiet` ms (a slow machine may start a smooth scroll late).
+export const waitForScrollEnd = async (page, quiet = 400, timeout = 8000) => {
+  await page
+    .locator("#journey:not([data-travelling])")
+    .waitFor({ state: "attached", timeout })
+    .catch(() => {});
   const start = Date.now();
   let last = await page.evaluate(() => scrollY);
   let still = 0;
@@ -112,3 +129,24 @@ export const inMiddle = (page, selector) =>
     const rect = element.getBoundingClientRect();
     return rect.top <= innerHeight / 2 && rect.bottom >= innerHeight / 2;
   }, selector);
+
+// Serves the CMS document late (like a slow network), with longer chapter
+// texts so the page changes height under the visitor when it arrives.
+export const serveLateCms = async (page, delayMs = 900) => {
+  const { DEFAULT_JOURNEY } = await import("../../src/lib/journey/defaults.js");
+  const journey = JSON.parse(JSON.stringify(DEFAULT_JOURNEY));
+  journey.stops.forEach((stop) => {
+    if (stop.summary?.en) stop.summary.en = `${stop.summary.en} ${stop.summary.en}`;
+  });
+  await page.route(BLOCKED, async (route) => {
+    const request = route.request();
+    if (request.method() === "GET" && /firestore\.googleapis\.com.*content\/main/.test(request.url())) {
+      await new Promise((resolve) => setTimeout(resolve, delayMs));
+      return route.fulfill({
+        contentType: "application/json",
+        body: JSON.stringify({ fields: { journey: { stringValue: JSON.stringify(journey) } } }),
+      });
+    }
+    return route.abort();
+  });
+};

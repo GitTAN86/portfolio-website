@@ -1418,66 +1418,6 @@ body.theme-4 .tagline {
     color: #D08CFF;
 }
 
-.hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 16px;
-    pointer-events: auto;
-}
-
-.hero-actions .cta-btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    min-height: 48px;
-    padding: 12px 28px;
-    color: var(--color-text);
-    border: 2px solid color-mix(in srgb, var(--color-text) 60%, transparent);
-    background: transparent;
-    font-size: 1rem;
-    text-transform: none;
-    box-shadow: none;
-}
-
-.hero-actions .cta-btn:hover {
-    color: var(--color-text);
-    border-color: var(--color-text);
-    background: color-mix(in srgb, var(--color-text) 10%, transparent);
-    box-shadow: none;
-}
-
-.hero-actions .cta-btn--primary,
-.hero-actions .cta-btn--primary:hover {
-    color: #fff;
-    border-color: var(--color-action);
-    background: var(--color-action);
-}
-
-.hero-actions .cta-btn--primary:hover {
-    border-color: #1557B0;
-    background: #1557B0;
-    box-shadow: 0 6px 18px rgba(25, 103, 210, 0.35);
-}
-
-.hero-actions .cta-btn:focus-visible {
-    outline: 3px solid var(--color-primary);
-    outline-offset: 3px;
-}
-
-@media (max-width: 768px) {
-    .hero-actions {
-        width: 100%;
-        flex-direction: column;
-        gap: 12px;
-    }
-
-    .hero-actions .cta-btn {
-        width: 100%;
-    }
-}
-
 /* ── Site header & navigation ──────────────────────────────── */
 :root {
     --header-height: 64px;
@@ -1526,10 +1466,11 @@ html {
     inset: 0 0 auto 0;
     z-index: 1000;
     height: var(--header-height);
-    background: color-mix(in srgb, var(--color-bg) 78%, transparent);
+    /* Night sky, near-opaque so text scrolling under it never shows through. */
+    background: rgba(6, 11, 30, 0.94);
     backdrop-filter: blur(12px);
     -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid color-mix(in srgb, var(--color-text) 8%, transparent);
+    border-bottom: 1px solid rgba(217, 174, 95, 0.18);
     transition: background-color 0.4s ease;
 }
 
@@ -1582,10 +1523,16 @@ html {
     transition: color 0.2s ease, background-color 0.2s ease;
 }
 
-.site-nav a:hover,
-.site-nav a[aria-current="true"] {
+.site-nav a:hover {
     color: var(--color-text);
-    background: color-mix(in srgb, var(--color-text) 8%, transparent);
+    background: color-mix(in srgb, var(--color-text) 6%, transparent);
+}
+
+/* The current section: one gold-edged pill, distinct from hover. */
+.site-nav a[aria-current="true"] {
+    color: #fff;
+    background: rgba(217, 174, 95, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(217, 174, 95, 0.45);
 }
 
 .site-header a:focus-visible,
@@ -1835,10 +1782,6 @@ html {
     text-align: center;
 }
 
-.journey--globe .journey-intro {
-    background: radial-gradient(ellipse 60% 45% at 50% 48%, rgba(5, 8, 20, 0.7), transparent 75%);
-}
-
 .journey--intro-only .journey-intro,
 .journey--lite .journey-intro {
     min-height: auto;
@@ -1850,27 +1793,177 @@ html {
     min-height: 80svh;
 }
 
-.journey-intro__photo {
-    width: 128px;
-    height: 128px;
-    margin-bottom: 1rem;
-    border-radius: 50%;
+/* ── The passport data page (start screen) ─────────────────── */
+.journey--globe .journey-intro {
+    align-items: flex-start;
+    justify-content: center;
+    gap: 1.5rem;
+    padding-inline: clamp(1.5rem, 6vw, 6rem);
+    text-align: start;
+}
+
+.passport {
+    --paper: #f2ead9;
+    --ink: #1a2340;
+    --ink-soft: #5a6380;
+    --foil: #d9ae5f;
+    position: relative;
+    width: min(35rem, 46vw);
+    padding: 1.5rem 1.75rem 1.25rem;
+    border-radius: 18px;
+    color: var(--ink);
+    text-align: start;
+    background:
+        radial-gradient(ellipse at 85% 15%, rgba(61, 123, 255, 0.1), transparent 60%),
+        repeating-linear-gradient(135deg, rgba(26, 35, 64, 0.035) 0 2px, transparent 2px 9px),
+        var(--paper);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(217, 174, 95, 0.5);
+    pointer-events: auto;
+}
+
+.passport__top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-bottom: 0.75rem;
+    margin-bottom: 1.1rem;
+    border-bottom: 1px solid rgba(26, 35, 64, 0.15);
+    font: 500 0.85rem "Outfit", sans-serif;
+    color: var(--ink-soft);
+}
+
+.passport__top i {
+    margin-inline-end: 0.5rem;
+    color: var(--foil);
+    font-size: 1.1rem;
+}
+
+.passport__top [lang="fa"],
+.passport__label-second[lang="fa"] {
+    font-family: "Vazirmatn", sans-serif;
+}
+
+.passport__body {
+    display: grid;
+    grid-template-columns: 9.5rem 1fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.passport__photo {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 15 / 19;
     object-fit: cover;
-    border: 3px solid var(--color-primary);
-    box-shadow: 0 0 32px rgba(124, 178, 255, 0.45);
+    border-radius: 10px;
+    box-shadow: 0 0 0 1px rgba(26, 35, 64, 0.2);
 }
 
-.journey-intro .name {
-    font-size: clamp(2.4rem, 7vw, 4.5rem);
-    line-height: 1.05;
+.passport__facts {
+    margin: 0;
 }
 
-.journey-intro .tagline {
-    font-size: clamp(1.1rem, 2.6vw, 1.6rem);
+.passport__facts dd {
+    margin: 0;
 }
 
-.journey-intro .headline {
-    max-width: 44rem;
+.passport__field {
+    margin-bottom: 0.65rem;
+}
+
+.passport__label {
+    display: block;
+    font: 400 0.75rem "Outfit", sans-serif;
+    color: #6a7392;
+}
+
+.passport__label-divider {
+    margin-inline: 0.4rem;
+    opacity: 0.7;
+}
+
+.passport__label-second {
+    unicode-bidi: isolate;
+}
+
+.passport__field dd,
+.passport__name {
+    display: block;
+    font: 600 1.15rem/1.25 "Playfair Display", serif;
+}
+
+.passport__name {
+    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
+    font-weight: 700;
+    letter-spacing: 0.01em;
+}
+
+[dir="rtl"] .passport__field dd,
+[dir="rtl"] .passport__name {
+    font-family: "Vazirmatn", "Playfair Display", serif;
+}
+
+.passport__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.6rem;
+    margin-top: 1.1rem;
+}
+
+.passport__btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    min-height: 44px;
+    padding: 0.6rem 1.2rem;
+    border-radius: 999px;
+    font: 600 0.95rem "Outfit", sans-serif;
+    color: var(--ink);
+    text-decoration: none;
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.passport__btn:hover {
+    background: rgba(26, 35, 64, 0.08);
+}
+
+.passport__btn--primary {
+    color: var(--paper);
+    background: var(--ink);
+}
+
+.passport__btn--primary:hover {
+    background: #2a3760;
+}
+
+.passport__btn:focus-visible {
+    outline: 3px solid #3d7bff;
+    outline-offset: 3px;
+}
+
+.passport__code {
+    display: flex;
+    flex-direction: column;
+    margin: 1.1rem 0 0;
+    padding-top: 0.7rem;
+    border-top: 1px dashed rgba(26, 35, 64, 0.25);
+    font: 500 0.82rem/1.55 "Fira Code", monospace;
+    letter-spacing: 0.12em;
+    color: #39415e;
+    white-space: nowrap;
+    overflow: hidden;
+}
+
+.journey--lite .journey-intro {
+    align-items: center;
+}
+
+.journey--lite .passport,
+.journey--intro-only .passport {
+    width: min(35rem, 100%);
 }
 
 .journey-start {
@@ -2270,6 +2363,57 @@ html {
         padding-top: calc(var(--header-height) + 4rem);
     }
 
+    /* Phones: the globe on top, the passport below it on the first screen. */
+    .journey--globe .journey-intro {
+        justify-content: flex-end;
+        align-items: stretch;
+        gap: 1rem;
+        padding: calc(var(--header-height) + 4.5rem) 1rem 1.25rem;
+    }
+
+    .journey--globe .journey-intro .journey-start {
+        align-self: center;
+    }
+
+    .passport {
+        width: 100%;
+        padding: 1.1rem 1.1rem 0.9rem;
+    }
+
+    .passport__body {
+        grid-template-columns: 6rem 1fr;
+        gap: 0.9rem;
+    }
+
+    .passport__name {
+        font-size: 1.35rem;
+    }
+
+    .passport__field dd {
+        font-size: 1rem;
+    }
+
+    .passport__field {
+        margin-bottom: 0.4rem;
+    }
+
+    .passport__actions {
+        flex-direction: column;
+        margin-top: 0.8rem;
+    }
+
+    .passport__code {
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+        margin-top: 0.8rem;
+    }
+
+    .passport__code span + span,
+    .passport__field--next {
+        display: none;
+    }
+
+
     .journey-rail {
         inset-inline: 0;
         top: calc(var(--header-height) + 0.5rem);
@@ -2342,6 +2486,36 @@ html {
 
     @keyframes journeyCardIn {
         from { opacity: 0; transform: translateY(24px); }
+    }
+}
+
+/* Short phones: keep the whole passport on one screen. */
+@media (max-width: 767px) and (max-height: 640px) {
+    .passport {
+        padding: 0.85rem 0.95rem 0.75rem;
+    }
+
+    .passport__top {
+        margin-bottom: 0.7rem;
+        padding-bottom: 0.5rem;
+    }
+
+    .passport__body {
+        grid-template-columns: 5rem 1fr;
+    }
+
+    .passport__name {
+        font-size: 1.2rem;
+    }
+
+    .passport__actions {
+        gap: 0.45rem;
+        margin-top: 0.6rem;
+    }
+
+    .passport__code {
+        margin-top: 0.6rem;
+        padding-top: 0.45rem;
     }
 }
 

@@ -27,7 +27,7 @@ test("home page loads without errors or blocked requests", async ({ page }) => {
   const problems = collectProblems(page);
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1 })).toContainText("Bahman");
-  const actions = page.locator(".hero-actions");
+  const actions = page.locator(".passport__actions");
   await expect(actions.getByRole("link", { name: /download cv/i })).toBeVisible();
   await expect(actions.getByRole("link", { name: /get in touch/i })).toBeVisible();
   await page.waitForTimeout(1500);

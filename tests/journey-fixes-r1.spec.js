@@ -86,12 +86,12 @@ test("the brand link closes the card and shows the hero actions", async ({ page 
   await waitForStage(page);
   await openChapter(page, 5);
   await page.locator(".site-header__brand").click();
-  await expect.poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 5000 }).toBe(0);
+  await expect.poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 10000 }).toBe(0);
   await page.waitForTimeout(300);
   await expect(page.locator("#journey")).not.toHaveAttribute("data-card-open", /.*/);
   await expect(page.locator("#journey")).toHaveAttribute("data-active-stop", "intro");
   const covered = await page.evaluate(() => {
-    const link = document.querySelector(".hero-actions .cta-btn--primary") || document.querySelector(".hero-actions .cta-btn");
+    const link = document.querySelector(".passport__actions .passport__btn--primary") || document.querySelector(".passport__actions .passport__btn");
     const r = link.getBoundingClientRect();
     return !link.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2));
   });

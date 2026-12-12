@@ -108,5 +108,5 @@ test("journey disabled still shows the name and actions", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".journey-chapters")).toHaveCount(0);
   await expect(page.locator("#journey h1")).toContainText("Bahman");
-  await expect(page.locator(".hero-actions").getByRole("link", { name: /get in touch/i })).toBeVisible();
+  await expect(page.locator(".passport__actions").getByRole("link", { name: /get in touch/i })).toBeVisible();
 });

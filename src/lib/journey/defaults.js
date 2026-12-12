@@ -14,6 +14,14 @@ export const DEFAULT_JOURNEY = {
     subtitle: en("AI Transformation Manager · Operations Leader · SAP"),
     cta: en("Start the journey"),
   },
+  // The passport data page on the start screen. Empty names are split from
+  // the intro title (the full name).
+  passport: {
+    surname: en(""),
+    givenName: en(""),
+    basedIn: en("Kuala Lumpur, Malaysia"),
+    nextDestination: en("Europe"),
+  },
   stops: [
     {
       id: "intro",

@@ -10,6 +10,17 @@ const LOWER_SECTIONS = ["about", "skills", "projects", "contact"];
 const RECENT_INPUT_MS = 500;
 // Safety net only: a travel that never reports its end still ends.
 const MAX_TRAVEL_MS = 4000;
+// A trip the page itself interrupts (a re-measure, content arriving) is
+// resumed this many times before it gives up.
+const MAX_RESUMES = 3;
+// How often a trip checks it is still moving.
+const WATCH_MS = 250;
+const NO_TRAVEL = { top: null, timer: null, watch: null, lastY: null, index: null, resumes: 0 };
+
+const stopTimers = (travel) => {
+  clearTimeout(travel.timer);
+  clearInterval(travel.watch);
+};
 
 const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -32,7 +43,7 @@ export function useJourneyState({ sectionRef, stops, lite, locale }) {
   const [state, dispatch] = useReducer(journeyReducer, initialJourneyState);
   const stateRef = useRef(state);
   const stopsRef = useRef(stops);
-  const travelRef = useRef({ top: null, timer: null });
+  const travelRef = useRef(NO_TRAVEL);
   const pausedRef = useRef(false);
   const lastInputRef = useRef(0);
 
@@ -72,24 +83,73 @@ export function useJourneyState({ sectionRef, stops, lite, locale }) {
   );
 
   const endTravel = useCallback(() => {
-    clearTimeout(travelRef.current.timer);
-    travelRef.current = { top: null, timer: null };
+    stopTimers(travelRef.current);
+    travelRef.current = NO_TRAVEL;
     dispatch({ type: "arrived" });
   }, []);
 
-  const travelTo = useCallback(
-    (top, instant) => {
-      clearTimeout(travelRef.current.timer);
-      if (top === null || Math.abs(window.scrollY - top) < 2) {
-        travelRef.current = { top: null, timer: null };
-        dispatch({ type: "arrived" });
-        return;
-      }
-      travelRef.current = { top, timer: setTimeout(endTravel, MAX_TRAVEL_MS) };
-      window.scrollTo({ top, behavior: instant || reducedMotion() ? "instant" : "smooth" });
+  // While a trip is under way, check it is still moving. Some browsers don't
+  // report the end of a smooth scroll the page cancelled, so this watch is
+  // what notices a stalled trip.
+  const resumeRef = useRef(() => {});
+  const startTrip = useCallback(
+    (trip) => {
+      stopTimers(travelRef.current);
+      const watch = setInterval(() => {
+        const travel = travelRef.current;
+        if (travel.watch !== watch) return clearInterval(watch);
+        const y = window.scrollY;
+        if (Math.abs(y - travel.top) < 2) return endTravel();
+        if (travel.lastY !== null && Math.abs(y - travel.lastY) < 1) {
+          // Stalled short of the destination: carry on, unless it was the visitor.
+          if (Date.now() - lastInputRef.current > RECENT_INPUT_MS) resumeRef.current();
+          else endTravel();
+          return;
+        }
+        travel.lastY = y;
+      }, WATCH_MS);
+      travelRef.current = { ...trip, lastY: null, watch, timer: setTimeout(endTravel, MAX_TRAVEL_MS) };
     },
     [endTravel]
   );
+
+  // `index` is the chapter travelled to, or "home" for the top of the page.
+  const travelTo = useCallback(
+    (top, instant, index) => {
+      if (top === null || Math.abs(window.scrollY - top) < 2) {
+        stopTimers(travelRef.current);
+        travelRef.current = NO_TRAVEL;
+        dispatch({ type: "arrived" });
+        return;
+      }
+      startTrip({ top, index, resumes: 0 });
+      window.scrollTo({ top, behavior: instant || reducedMotion() ? "instant" : "smooth" });
+    },
+    [startTrip]
+  );
+
+  // Where the current trip should end now (the layout may have changed).
+  const travelTop = useCallback(
+    (index) => (index === "home" ? 0 : chapterScrollTop(index)),
+    [chapterScrollTop]
+  );
+
+  // The page stopped or moved a trip that the visitor didn't stop: carry on.
+  const resumeTravel = useCallback(() => {
+    const travel = travelRef.current;
+    if (travel.top === null) return;
+    const top = travelTop(travel.index);
+    if (top === null || travel.resumes >= MAX_RESUMES) {
+      endTravel();
+      return;
+    }
+    startTrip({ top, index: travel.index, resumes: travel.resumes + 1 });
+    window.scrollTo({ top, behavior: reducedMotion() ? "instant" : "smooth" });
+  }, [travelTop, endTravel, startTrip]);
+
+  useEffect(() => {
+    resumeRef.current = resumeTravel;
+  }, [resumeTravel]);
 
   /** Go to a chapter; `openCard` true/false opens/closes its card, undefined keeps it. */
   const request = useCallback(
@@ -98,7 +158,7 @@ export function useJourneyState({ sectionRef, stops, lite, locale }) {
       if (count === 0) return 0;
       const clamped = Math.max(0, Math.min(count - 1, index));
       dispatch({ type: "request", index: clamped, openCard });
-      travelTo(chapterScrollTop(clamped), instant);
+      travelTo(chapterScrollTop(clamped), instant, clamped);
       return clamped;
     },
     [chapterScrollTop, travelTo]
@@ -130,7 +190,13 @@ export function useJourneyState({ sectionRef, stops, lite, locale }) {
       if (!frame) frame = requestAnimationFrame(read);
     };
     const onScrollEnd = () => {
-      if (travelRef.current.top !== null) endTravel();
+      const travel = travelRef.current;
+      if (travel.top === null) return;
+      if (Math.abs(window.scrollY - travel.top) < 2) endTravel();
+      // Stopped short and the visitor didn't do it: something on the page
+      // interrupted the smooth scroll, so the trip carries on.
+      else if (Date.now() - lastInputRef.current > RECENT_INPUT_MS) resumeTravel();
+      else endTravel();
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("scrollend", onScrollEnd);
@@ -139,7 +205,7 @@ export function useJourneyState({ sectionRef, stops, lite, locale }) {
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("scrollend", onScrollEnd);
     };
-  }, [readChapter, endTravel]);
+  }, [readChapter, endTravel, resumeTravel]);
 
   // The visitor's own scrolling always wins over a travel in progress.
   useEffect(() => {
@@ -148,8 +214,8 @@ export function useJourneyState({ sectionRef, stops, lite, locale }) {
       if (travelRef.current.top === null) return;
       // Stop the smooth scroll where it is; the visitor's own scroll follows.
       window.scrollTo({ top: window.scrollY, behavior: "instant" });
-      clearTimeout(travelRef.current.timer);
-      travelRef.current = { top: null, timer: null };
+      stopTimers(travelRef.current);
+      travelRef.current = NO_TRAVEL;
       dispatch({ type: "userScroll" });
       // The page may not move again (the trip had barely started): read the
       // chapter that is on screen now rather than wait for a scroll event.
@@ -190,13 +256,12 @@ export function useJourneyState({ sectionRef, stops, lite, locale }) {
   // Home (brand or nav link): the hero, no card, nothing travelling elsewhere.
   useEffect(() => {
     const goHome = () => {
-      clearTimeout(travelRef.current.timer);
-      travelRef.current = { top: 0, timer: setTimeout(endTravel, MAX_TRAVEL_MS) };
+      startTrip({ top: 0, index: "home", resumes: 0 });
       dispatch({ type: "home" });
     };
     window.addEventListener("journey-home", goHome);
     return () => window.removeEventListener("journey-home", goHome);
-  }, [endTravel]);
+  }, [startTrip]);
 
   // Remember where the visitor is, by chapter id or section, for a reload.
   useEffect(() => {
@@ -283,13 +348,22 @@ export function useJourneyState({ sectionRef, stops, lite, locale }) {
       if (section.offsetHeight === height) return;
       height = section.offsetHeight;
       if (Date.now() - lastInputRef.current < RECENT_INPUT_MS) return;
-      if (stateRef.current.active > 0) recentre();
+      // Mid-trip: aim at where the destination is now.
+      if (travelRef.current.top !== null) resumeTravel();
+      else if (stateRef.current.active > 0) recentre();
     });
     observer.observe(section);
     return () => observer.disconnect();
-  }, [sectionRef, recentre]);
+  }, [sectionRef, recentre, resumeTravel]);
 
-  useEffect(() => () => clearTimeout(travelRef.current.timer), []);
+  // Marks the Journey as live once React runs it (the first HTML is static),
+  // so tests and tools can wait for a page that responds.
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (section) section.dataset.ready = "true";
+  }, [sectionRef]);
+
+  useEffect(() => () => stopTimers(travelRef.current), []);
 
   return { state, request, close };
 }

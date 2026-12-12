@@ -133,6 +133,8 @@ export function normalizeJourney(raw, defaults = DEFAULT_JOURNEY, languages) {
   const codes = languageCodes(languages);
   const source = isObject(raw) ? raw : isObject(parseJson(raw)) ? parseJson(raw) : {};
   const intro = isObject(source.intro) ? source.intro : {};
+  const passport = isObject(source.passport) ? source.passport : {};
+  const passportDefaults = defaults.passport || {};
   try {
     return {
       enabled: source.enabled === undefined ? defaults.enabled !== false : source.enabled !== false,
@@ -140,6 +142,12 @@ export function normalizeJourney(raw, defaults = DEFAULT_JOURNEY, languages) {
         title: localized(intro.title, defaults.intro.title, codes),
         subtitle: localized(intro.subtitle, defaults.intro.subtitle, codes),
         cta: localized(intro.cta, defaults.intro.cta, codes),
+      },
+      passport: {
+        surname: localized(passport.surname, passportDefaults.surname, codes),
+        givenName: localized(passport.givenName, passportDefaults.givenName, codes),
+        basedIn: localized(passport.basedIn, passportDefaults.basedIn, codes),
+        nextDestination: localized(passport.nextDestination, passportDefaults.nextDestination, codes),
       },
       stops: normalizeStops(source.stops, defaults.stops, codes),
       stamps: list(source.stamps, defaults.stamps, (item, def) =>

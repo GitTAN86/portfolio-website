@@ -67,12 +67,17 @@ export default function GlobeCanvas({ stops, activeIndex, cardOpen, onPinClick, 
     resizeObserver = new ResizeObserver(() => globeRef.current?.resize());
     resizeObserver.observe(canvas);
     document.addEventListener("visibilitychange", syncRunning);
+    // Switching to or from a right-to-left language mirrors the page: the
+    // globe moves to the other side at once.
+    const directionObserver = new MutationObserver(() => globeRef.current?.setLayout({}));
+    directionObserver.observe(document.documentElement, { attributes: true, attributeFilter: ["dir"] });
 
     return () => {
       cancelled = true;
       cancelAnimationFrame(firstPaint);
       observer.disconnect();
       resizeObserver.disconnect();
+      directionObserver.disconnect();
       document.removeEventListener("visibilitychange", syncRunning);
       globeRef.current?.dispose();
       globeRef.current = null;

@@ -5,7 +5,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { pickText, visibleStops } from "@/lib/journey/normalize";
 import { journeyLabels } from "@/lib/journey/labels";
-import { scrollToSection } from "@/lib/scrollToSection";
 import ChapterContent from "./ChapterContent";
 import ChapterRail from "./ChapterRail";
 import ChapterCard from "./ChapterCard";
@@ -13,6 +12,7 @@ import JourneyLite from "./JourneyLite";
 import GlobeCanvas from "./GlobeCanvas";
 import { reportContextLost } from "@/lib/journey/useLiteMode";
 import { useJourneyState } from "@/lib/journey/useJourneyState";
+import Passport from "@/components/travel/Passport";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -148,8 +148,6 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
 
   const name = text(journey?.intro?.title) || text(data.heroName);
   const extrasFor = (index) => ({ journey, cvUrl: data.cvUrl, name, labels, from: stops[index - 1] });
-  const subtitle = text(journey?.intro?.subtitle) || text(data.heroTagline);
-  const headline = text(data.heroHeadline);
 
   return (
     <section
@@ -211,25 +209,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
 
       <div className="journey-body">
         <div ref={introRef} className="journey-intro">
-          {data.profileImage && (
-            <img src={data.profileImage} alt="" className="journey-intro__photo" width="128" height="128" fetchPriority="high" decoding="async" />
-          )}
-          <p className="greeting">{labels.greeting}</p>
-          <h1 id="journey-title" className="name">{name}</h1>
-          {subtitle && <p className="tagline">{subtitle}</p>}
-          {headline && <p className="headline">{headline}</p>}
-          <div className="hero-actions">
-            {data.cvUrl && data.cvUrl !== "#" && (
-              <a href={data.cvUrl} target="_blank" rel="noopener noreferrer" className="cta-btn cta-btn--primary">
-                <i className="fa-solid fa-download" aria-hidden="true"></i>
-                {labels.cv}
-              </a>
-            )}
-            <a href="#contact" className="cta-btn" onClick={(event) => scrollToSection(event, "contact")}>
-              <i className="fa-regular fa-envelope" aria-hidden="true"></i>
-              {labels.contact}
-            </a>
-          </div>
+          <Passport data={data} locale={locale} />
           {showStory && stops.length > 1 && (
             <button type="button" className="journey-start" onClick={() => goTo(numberOffset === 0 ? 1 : 0)}>
               {text(journey.intro.cta) || labels.start}
