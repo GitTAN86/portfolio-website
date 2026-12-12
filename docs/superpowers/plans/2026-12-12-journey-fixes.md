@@ -1,5 +1,7 @@
 # Journey Fixes Implementation Plan
 
+> **Superseded** by `docs/superpowers/plans/2026-12-12-travel-world.md` (owner chose a full travel-world redesign after Round 1). Task 1 below is done (commit 523da6d); its remaining tasks are carried into the new plan.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Fix all 38 issues in the merged review findings, in seven rounds the owner tests locally, without changing the approved look.
