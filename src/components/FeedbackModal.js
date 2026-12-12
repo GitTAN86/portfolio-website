@@ -1,126 +1,148 @@
 "use client";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
 import { collection, addDoc, serverTimestamp } from "firebase/firestore";
 import { db } from "@/lib/firebase";
 
+const CLOSE_AFTER_SUCCESS_MS = 3000;
+
+// A native <dialog> opened with showModal() keeps keyboard focus inside it,
+// makes the page behind inert, and closes on Escape.
 export default function FeedbackModal() {
-    const [isOpen, setIsOpen] = useState(false);
-    const [status, setStatus] = useState("");
-    const [statusColor, setStatusColor] = useState("var(--color-primary)");
-    
+    const dialogRef = useRef(null);
+    const triggerRef = useRef(null);
+    const closeTimerRef = useRef(null);
+
+    const [status, setStatus] = useState("idle"); // idle | sending | sent | failed
     const [name, setName] = useState("");
     const [email, setEmail] = useState("");
     const [message, setMessage] = useState("");
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        setStatus("Sending...");
-        setStatusColor("var(--color-primary)");
+    const openDialog = () => {
+        setStatus("idle");
+        dialogRef.current?.showModal();
+    };
+
+    const closeDialog = () => dialogRef.current?.close();
+
+    const handleClose = () => {
+        clearTimeout(closeTimerRef.current);
+        triggerRef.current?.focus();
+    };
+
+    // A click on the dialog element itself (not its content) is a click on the backdrop.
+    const handleBackdropClick = (event) => {
+        if (event.target === dialogRef.current) closeDialog();
+    };
+
+    const handleSubmit = async (event) => {
+        event.preventDefault();
+        setStatus("sending");
 
         try {
-            // Send via EmailJS
             await emailjs.send(
-                "service_portfolio_bahman", 
-                "template_27ket2s", 
-                {
-                    from_name: name,
-                    from_email: email,
-                    message: message
-                },
+                "service_portfolio_bahman",
+                "template_27ket2s",
+                { from_name: name, from_email: email, message },
                 "ic3wP678PlaFs5XEg"
             );
 
-            // Save to Firebase
             if (db) {
                 await addDoc(collection(db, "feedback"), {
                     name,
                     email,
                     message,
-                    timestamp: serverTimestamp()
+                    timestamp: serverTimestamp(),
                 });
             }
 
-            setStatus("Feedback sent! Thank you.");
-            setStatusColor("#00ff88");
+            setStatus("sent");
             setName("");
             setEmail("");
             setMessage("");
-
-            setTimeout(() => {
-                setIsOpen(false);
-                setStatus("");
-            }, 3000);
-
+            closeTimerRef.current = setTimeout(closeDialog, CLOSE_AFTER_SUCCESS_MS);
         } catch (err) {
             console.error(err);
-            setStatus("Oops! Something went wrong.");
-            setStatusColor("#EA4335");
+            setStatus("failed");
         }
     };
 
+    const isSending = status === "sending";
+
     return (
         <>
-            <button className="floating-btn" onClick={() => setIsOpen(true)}>
-                <i className="fa-solid fa-comment-dots"></i> Feedback
+            <button ref={triggerRef} type="button" className="floating-btn" onClick={openDialog}>
+                <i className="fa-solid fa-comment-dots" aria-hidden="true"></i>
+                <span className="floating-btn__label">Feedback</span>
             </button>
-            
-            {isOpen && (
-                <div className="modal active" onClick={(e) => {
-                    if(e.target.className === "modal active") setIsOpen(false);
-                }}>
-                    <div className="modal-content glass-card">
-                        <span className="close-btn" onClick={() => setIsOpen(false)}>&times;</span>
-                        <div style={{ textAlign: 'center', marginBottom: '25px' }}>
-                            <div style={{ 
-                                width: '60px', 
-                                height: '60px', 
-                                background: 'rgba(66, 133, 244, 0.1)', 
-                                borderRadius: '50%', 
-                                display: 'flex', 
-                                alignItems: 'center', 
-                                justifyContent: 'center', 
-                                margin: '0 auto 15px auto',
-                                border: '1px solid var(--color-primary)'
-                            }}>
-                                <i className="fa-solid fa-paper-plane" style={{ color: 'var(--color-primary)', fontSize: '1.5rem' }}></i>
-                            </div>
-                            <h2 style={{ margin: 0, fontSize: '1.8rem' }}>Leave Feedback</h2>
-                            <p style={{ color: 'var(--color-text-muted)', fontSize: '0.9rem', marginTop: '5px' }}>Your thoughts help me improve!</p>
-                        </div>
 
-                        <form id="feedbackForm" onSubmit={handleSubmit}>
-                            <input 
-                                type="text" 
-                                placeholder="Your Name" 
+            <dialog
+                ref={dialogRef}
+                className="feedback-dialog"
+                aria-labelledby="feedback-title"
+                aria-describedby="feedback-description"
+                onClose={handleClose}
+                onClick={handleBackdropClick}
+            >
+                <div className="modal-content glass-card">
+                    <button type="button" className="close-btn" onClick={closeDialog} aria-label="Close feedback form">
+                        <i className="fa-solid fa-xmark" aria-hidden="true"></i>
+                    </button>
+
+                    <div className="feedback-dialog__header">
+                        <div className="feedback-dialog__icon" aria-hidden="true">
+                            <i className="fa-solid fa-paper-plane"></i>
+                        </div>
+                        <h2 id="feedback-title">Leave Feedback</h2>
+                        <p id="feedback-description">Your thoughts help me improve!</p>
+                    </div>
+
+                    <form id="feedbackForm" onSubmit={handleSubmit}>
+                        <div className="form-field">
+                            <label htmlFor="feedback-name">Name</label>
+                            <input
+                                id="feedback-name"
+                                type="text"
+                                autoComplete="name"
                                 value={name}
                                 onChange={(e) => setName(e.target.value)}
-                                required 
+                                required
                             />
-                            <input 
-                                type="email" 
-                                placeholder="Your Email" 
+                        </div>
+                        <div className="form-field">
+                            <label htmlFor="feedback-email">Email</label>
+                            <input
+                                id="feedback-email"
+                                type="email"
+                                autoComplete="email"
                                 value={email}
                                 onChange={(e) => setEmail(e.target.value)}
-                                required 
+                                required
                             />
-                            <textarea 
-                                placeholder="Your thoughts..." 
-                                rows="4" 
+                        </div>
+                        <div className="form-field">
+                            <label htmlFor="feedback-message">Message</label>
+                            <textarea
+                                id="feedback-message"
+                                rows="4"
                                 value={message}
                                 onChange={(e) => setMessage(e.target.value)}
-                                required 
+                                required
                             />
-                            <button type="submit" className="submit-btn" style={{ marginTop: '10px', fontSize: '1rem', padding: '15px' }}>Send Message</button>
-                        </form>
-                        {status && (
-                            <p style={{ display: "block", marginTop: "10px", color: statusColor }}>
-                                {status}
-                            </p>
-                        )}
-                    </div>
+                        </div>
+                        <button type="submit" className="submit-btn" disabled={isSending} aria-disabled={isSending}>
+                            {isSending ? "Sending…" : "Send Message"}
+                        </button>
+                    </form>
+
+                    <p className={`form-status form-status--${status}`} role="status" aria-live="polite">
+                        {status === "sending" && "Sending your message…"}
+                        {status === "sent" && "Thank you, your feedback was sent."}
+                        {status === "failed" &&
+                            "Your message couldn’t be sent. Check your connection and try again."}
+                    </p>
                 </div>
-            )}
+            </dialog>
         </>
     );
 }
