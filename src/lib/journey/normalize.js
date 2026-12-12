@@ -166,3 +166,26 @@ export function normalizeJourney(raw, defaults = DEFAULT_JOURNEY, languages) {
 export function visibleStops(journey) {
   return (journey?.stops || []).filter((stop) => stop.visible !== false);
 }
+
+// ── List helpers for the admin editor (all return new arrays) ──────────
+
+export function moveStop(stops, index, delta) {
+  const target = index + delta;
+  if (index < 0 || index >= stops.length || target < 0 || target >= stops.length) return stops.slice();
+  const next = stops.slice();
+  const [moved] = next.splice(index, 1);
+  next.splice(target, 0, moved);
+  return next;
+}
+
+export function addStop(stops, languages) {
+  const taken = new Set(stops.map((stop) => stop.id));
+  let number = stops.length + 1;
+  while (taken.has(`stop-${number}`)) number += 1;
+  const blank = normalizeStop({ id: `stop-${number}`, kind: "work", visible: true }, undefined, languageCodes(languages));
+  return [...stops, blank];
+}
+
+export function removeStop(stops, id) {
+  return stops.filter((stop) => stop.id !== id);
+}

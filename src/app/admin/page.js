@@ -23,6 +23,9 @@ import {
     Timestamp
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
+import JourneyEditor from "@/components/admin/JourneyEditor";
+import { DEFAULT_JOURNEY } from "@/lib/journey/defaults";
+import { normalizeJourney } from "@/lib/journey/normalize";
 import Link from "next/link";
 import Chart from "chart.js/auto";
 import * as XLSX from "xlsx";
@@ -265,6 +268,7 @@ export default function AdminPage() {
     const [profileImage, setProfileImage] = useState("");
     const [gallery, setGallery] = useState([]);
     const [cvUrl, setCvUrl] = useState("");
+    const [journey, setJourney] = useState(() => normalizeJourney(undefined, DEFAULT_JOURNEY));
 
     const [skills, setSkills] = useState([]);
     const [experience, setExperience] = useState([]);
@@ -1117,6 +1121,7 @@ Please edit the context text according to the instructions. Ensure you keep the 
                 setProfileImage(data.profileImage || "");
                 setGallery(data.gallery || []);
                 setCvUrl(data.cvUrl || "");
+                setJourney(normalizeJourney(data.journey, DEFAULT_JOURNEY, loadedLangs));
                 setNationality(data.nationality || "ir");
                 setOverrideTheme(data.overrideTheme || "dynamic");
                 setAboutFontFamily(data.aboutFontFamily || "'Space Grotesk', sans-serif");
@@ -1351,6 +1356,12 @@ Please edit the context text according to the instructions. Ensure you keep the 
     };
 
     // --- Media Functions ---
+    const uploadToStorage = async (file, folder = "media") => {
+        const fileRef = ref(storage, `${folder}/${Date.now()}_${file.name}`);
+        await uploadBytes(fileRef, file);
+        return getDownloadURL(fileRef);
+    };
+
     const handleFileUpload = async (e, type) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -1497,6 +1508,7 @@ Please edit the context text according to the instructions. Ensure you keep the 
             setProfileImage(snapshot.profileImage || "");
             setGallery(snapshot.gallery || []);
             setCvUrl(snapshot.cvUrl || "");
+            setJourney(normalizeJourney(snapshot.journey, DEFAULT_JOURNEY, snapshot.supportedLanguages));
             setNationality(snapshot.nationality || "ir");
             setOverrideTheme(snapshot.overrideTheme || "dynamic");
             setAboutFontFamily(snapshot.aboutFontFamily || "'Space Grotesk', sans-serif");
@@ -1576,6 +1588,7 @@ Please edit the context text according to the instructions. Ensure you keep the 
                 linkedin, email: emailLink, whatsapp,
                 skills, experience, aboutSlides,
                 profileImage, gallery, cvUrl,
+                journey,
                 nationality,
                 sectionVisibility,
                 securitySettings: { captchaEnabled, sessionTimeout },
@@ -1612,6 +1625,7 @@ Please edit the context text according to the instructions. Ensure you keep the 
                 linkedin, email: emailLink, whatsapp,
                 skills, experience, aboutSlides,
                 profileImage, gallery, cvUrl,
+                journey,
                 nationality,
                 sectionVisibility,
                 securitySettings: { captchaEnabled, sessionTimeout },
@@ -2442,6 +2456,34 @@ Please edit the context text according to the instructions. Ensure you keep the 
                                             </div>
                                         ))}
                                     </div>
+                                )}
+                            </div>
+                        )}
+
+                        {/* Journey (globe story) Card */}
+                        {(userRole === 'super_admin' || userPermissions.contentExperience !== false) && (
+                            <div className="glass-card" style={{ padding: '30px' }}>
+                                <div onClick={() => toggleSection('journeyCard')} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer', marginBottom: collapsedSections.journeyCard ? 0 : '20px' }}>
+                                    <h3 style={{ color: '#FBBC05', margin: 0, display: 'flex', alignItems: 'center', gap: '10px' }}>
+                                        <i className="fa-solid fa-earth-asia"></i> Journey (globe story)
+                                    </h3>
+                                    <i className="fa-solid fa-chevron-down" style={{ color: '#888', fontSize: '0.85rem', transition: 'transform 0.25s ease', transform: collapsedSections.journeyCard ? 'rotate(-90deg)' : 'rotate(0deg)' }}></i>
+                                </div>
+                                {!collapsedSections.journeyCard && (
+                                    <JourneyEditor
+                                        value={journey}
+                                        onChange={setJourney}
+                                        languages={supportedLanguages.filter(l => l.code === "en" || enabledLanguages.includes(l.code))}
+                                        locale={adminLocale}
+                                        isRtl={isRtlLocale}
+                                        onAutoTranslate={handleAutoTranslate}
+                                        translatingField={translatingField}
+                                        onUpload={async (file) => {
+                                            const url = await uploadToStorage(file);
+                                            showToast("CV uploaded. Save Draft or Publish to use it.", "success");
+                                            return url;
+                                        }}
+                                    />
                                 )}
                             </div>
                         )}
