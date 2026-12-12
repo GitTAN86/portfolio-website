@@ -40,3 +40,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local review files and editor/OS clutter
+/.review/
+.DS_Store
+*.swp
