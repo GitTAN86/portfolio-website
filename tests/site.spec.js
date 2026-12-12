@@ -37,7 +37,7 @@ test("home page loads without errors or blocked requests", async ({ page }) => {
 test("fallback content and images load when the CMS is unreachable", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".skill-card")).toHaveCount(4);
-  await expect(page.locator(".timeline-item").first()).toBeAttached();
+  await expect(page.locator(".journey-chapter").first()).toBeAttached();
   const brokenImages = await page.evaluate(async () => {
     const images = [...document.images];
     await Promise.all(images.map((image) => image.decode().catch(() => {})));
@@ -46,7 +46,7 @@ test("fallback content and images load when the CMS is unreachable", async ({ pa
   expect(brokenImages).toEqual([]);
 });
 
-for (const id of ["skills", "experience", "contact"]) {
+for (const id of ["journey", "skills", "contact"]) {
   test(`menu link scrolls to #${id} and marks it current`, async ({ page }) => {
     await page.goto("/");
     await openNavIfCollapsed(page);
@@ -82,9 +82,10 @@ test("meets WCAG 2.2 AA automated checks", async ({ page }) => {
 test("reduced motion shows the finished page", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator(".hero-intro")).toHaveCSS("opacity", "1");
-  await page.locator("#experience").scrollIntoViewIfNeeded();
-  await expect(page.locator(".timeline-item").first()).toHaveCSS("opacity", "1");
+  await expect(page.locator(".journey-lite")).toBeVisible();
+  await expect(page.locator("#journey h1")).toHaveCSS("opacity", "1");
+  await page.locator(".journey-chapter").last().scrollIntoViewIfNeeded();
+  await expect(page.locator(".journey-chapter").last()).toHaveCSS("opacity", "1");
 });
 
 test("feedback dialog opens, traps focus and closes with Escape", async ({ page }) => {

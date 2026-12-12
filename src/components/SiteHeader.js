@@ -57,7 +57,7 @@ export default function SiteHeader({ name, items, labels, children }) {
         {labels.skip}
       </a>
       <div className="site-header__inner">
-        <a href="#hero" className="site-header__brand" onClick={goTo("hero")}>
+        <a href="#journey" className="site-header__brand" onClick={goTo("journey")}>
           {name}
         </a>
 

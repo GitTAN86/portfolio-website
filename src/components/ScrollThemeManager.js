@@ -75,7 +75,7 @@ export default function ScrollThemeManager({ overrideTheme }) {
                     entry.target.classList.add('is-visible');
                     const id = entry.target.id;
                     const themeMap = {
-                        'hero': 'theme-1',
+                        'journey': 'theme-4',
                         'about': 'theme-2',
                         'skills': 'theme-3',
                         'experience': 'theme-4',
