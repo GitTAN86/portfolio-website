@@ -1,6 +1,7 @@
 "use client";
 import React, { useState, useEffect, useRef } from "react";
 import { auth, db, storage } from "@/lib/firebase";
+import { generateText, forgetModel } from "@/lib/gemini";
 import {
     signInWithEmailAndPassword,
     onAuthStateChanged,
@@ -402,77 +403,8 @@ export default function AdminPage() {
         }
         
         try {
-            // Try gemini-2.5-flash first (required for newer AQ. prefix keys), fallback to 1.5-flash
-            const model = "gemini-2.5-flash";
-            const url = `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`;
-            const response = await fetch(url, {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json"
-                },
-                body: JSON.stringify({
-                    contents: [
-                        {
-                            parts: [
-                                {
-                                    text: prompt
-                                }
-                            ]
-                        }
-                    ]
-                })
-            });
-            
-            if (!response.ok) {
-                // Use warn instead of error so Next.js DevTools doesn't show a fatal call stack overlay
-                let errMsg = `Gemini API error: HTTP ${response.status}`;
-                try {
-                    const errorData = await response.json();
-                    console.warn("Gemini API error response:", errorData);
-                    errMsg = errorData.error?.message || errMsg;
-                } catch (_) {
-                    // Response body wasn't JSON (e.g. 429 rate limit plain text)
-                    const rawText = await response.text().catch(() => "");
-                    console.warn("Gemini API error (non-JSON):", response.status, rawText);
-                    if (rawText) errMsg = `${errMsg} — ${rawText.slice(0, 120)}`;
-                }
-                throw new Error(errMsg);
-            }
-            
-            const data = await response.json();
-            
-            // Handle both new response format (2026+) with 'steps' array
-            // and legacy format with 'candidates' array
-            let replyText = null;
-            
-            if (data.steps && Array.isArray(data.steps)) {
-                // New 2026+ response format: iterate steps to find model_output
-                for (const step of data.steps) {
-                    if (step.type === "model_output" || step.model_output) {
-                        const parts = step.model_output?.parts || step.parts || [];
-                        replyText = parts.find(p => p.text)?.text || null;
-                        if (replyText) break;
-                    }
-                }
-            }
-            
-            if (!replyText && data.candidates) {
-                // Legacy candidates format
-                replyText = data.candidates?.[0]?.content?.parts?.[0]?.text || null;
-            }
-            
-            if (!replyText) {
-                // Final fallback: search entire response for any text part
-                const rawText = JSON.stringify(data);
-                const match = rawText.match(/"text":"([^"]+)"/);
-                replyText = match ? match[1] : null;
-            }
-            
-            if (!replyText) {
-                console.warn("Unexpected Gemini response structure:", JSON.stringify(data).slice(0, 300));
-                throw new Error("No response content generated. The API response format may have changed.");
-            }
-            return replyText;
+            const { text } = await generateText(apiKey, prompt);
+            return text;
         } catch (error) {
             // Use warn so Next.js dev overlay doesn't treat it as a fatal render error
             console.warn("Gemini call error:", error.message);
@@ -3221,6 +3153,7 @@ Please edit the context text according to the instructions. Ensure you keep the 
                                             onChange={e => {
                                                 setGeminiApiKey(e.target.value);
                                                 localStorage.setItem("gemini_api_key", e.target.value);
+                                                forgetModel();
                                             }}
                                             placeholder="AQ. or AIzaSy..."
                                             style={{ flexGrow: 1, padding: '12px', borderRadius: '8px', background: 'rgba(0,0,0,0.3)', border: '1px solid rgba(255,255,255,0.1)', color: 'white', fontFamily: 'monospace' }}
@@ -3232,20 +3165,11 @@ Please edit the context text according to the instructions. Ensure you keep the 
                                                 if (!key) { showToast("Paste a key first!", "error"); return; }
                                                 setGeminiTestStatus({ loading: true, ok: null, msg: "Testing..." });
                                                 try {
-                                                    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${key}`, {
-                                                        method: "POST",
-                                                        headers: { "Content-Type": "application/json" },
-                                                        body: JSON.stringify({ contents: [{ parts: [{ text: "Say OK" }] }] })
-                                                    });
-                                                    if (res.ok) {
-                                                        setGeminiTestStatus({ loading: false, ok: true, msg: "✅ API Key is valid and working!" });
-                                                    } else {
-                                                        let errMsg = `HTTP ${res.status}`;
-                                                        try { const d = await res.json(); errMsg = d.error?.message || errMsg; } catch (_) { const t = await res.text().catch(() => ""); errMsg = t.slice(0, 120) || errMsg; }
-                                                        setGeminiTestStatus({ loading: false, ok: false, msg: `❌ Error: ${errMsg}` });
-                                                    }
+                                                    forgetModel();
+                                                    const { model } = await generateText(key, "Say OK");
+                                                    setGeminiTestStatus({ loading: false, ok: true, msg: `✅ API Key is valid and working (model: ${model}).` });
                                                 } catch (e) {
-                                                    setGeminiTestStatus({ loading: false, ok: false, msg: `❌ Network error: ${e.message}` });
+                                                    setGeminiTestStatus({ loading: false, ok: false, msg: `❌ Error: ${e.message}` });
                                                 }
                                             }}
                                             className="submit-btn"
@@ -3258,6 +3182,7 @@ Please edit the context text according to the instructions. Ensure you keep the 
                                             onClick={() => {
                                                 setGeminiApiKey("");
                                                 localStorage.removeItem("gemini_api_key");
+                                                forgetModel();
                                                 setGeminiTestStatus(null);
                                                 showToast("API Key removed.", "success");
                                             }}
