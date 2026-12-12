@@ -88,6 +88,9 @@ const HERO_ACTIONS = {
   es: { cv: "Descargar CV", contact: "Contáctame" },
 };
 
+const prefersReducedMotion = () =>
+  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 const HEADER_LABELS = {
   en: { about: "About", skills: "Skills", experience: "Experience", contact: "Contact", skip: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu", nav: "Main" },
   fa: { about: "درباره من", skills: "مهارت‌ها", experience: "سوابق کاری", contact: "تماس", skip: "رفتن به محتوا", openMenu: "باز کردن منو", closeMenu: "بستن منو", nav: "اصلی" },
@@ -326,6 +329,17 @@ export default function Home() {
     const spans = Array.from(cloud.querySelectorAll(".hello-word"));
     if (spans.length === 0) return;
 
+    // Reduced motion: show the finished cloud and map at once, no shoot-out or float.
+    if (prefersReducedMotion()) {
+      gsap.set(spans, {
+        xPercent: -50, yPercent: -50, x: 0, y: 0, scale: 1,
+        opacity: (i) => HELLO_CLOUD[i]?.opacity ?? 0.8,
+      });
+      gsap.set(worldMap, { opacity: 1 });
+      worldMap.querySelectorAll(".active-nationality").forEach((el) => el.classList.add("flag-active"));
+      return;
+    }
+
     // Immediately hide all spans so they are not visible before shooting out
     gsap.set(spans, { opacity: 0 });
 
@@ -448,6 +462,13 @@ export default function Home() {
     if (cloud) gsap.set(cloud, { scale: 1, opacity: 1 });
     const words = Array.from(text.querySelectorAll("[data-word]"));
 
+    if (prefersReducedMotion()) {
+      gsap.set(img, { scale: 1, opacity: 1 });
+      gsap.set([text, indic], { opacity: 1, y: 0 });
+      gsap.set(words, { opacity: 1, filter: "none", y: 0 });
+      return;
+    }
+
     // This effect re-runs when CMS data or the language changes. Once the
     // intro has played, show the new text in place instead of replaying it.
     if (heroShownOnce.current) {
@@ -555,6 +576,10 @@ export default function Home() {
     if (cards.length === 0) return;
 
     gsap.killTweensOf([titleEl, ...cards]);
+    if (prefersReducedMotion()) {
+      gsap.set([titleEl, ...cards].filter(Boolean), { clearProps: "opacity,transform" });
+      return;
+    }
     if (titleEl) gsap.set(titleEl, { opacity: 0, y: 30 });
     gsap.set(cards, { opacity: 0, x: -70, scale: 0.88 });
 
@@ -623,7 +648,7 @@ export default function Home() {
     if (!expWrapper || !data.experience?.length) return;
 
     const items = Array.from(expWrapper.querySelectorAll(".timeline-item"));
-    if (items.length === 0) return;
+    if (items.length === 0 || prefersReducedMotion()) return;
 
     const triggers = [];
 
