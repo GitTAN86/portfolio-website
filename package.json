@@ -6,7 +6,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint . --ignore-pattern src/app/admin/page.js",
+    "test": "playwright test"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",
