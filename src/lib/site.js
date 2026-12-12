@@ -4,7 +4,7 @@ export const SITE = {
   name: "Bahman Noushabadi",
   title: "Bahman Noushabadi – Tech Leader & Transforming Manager",
   description:
-    "Bahman Noushabadi bridges operational excellence and technical innovation: SAP project leadership, digital transformation, client relations and process automation.",
+    "Tech leader in SAP projects and digital transformation, bridging operational excellence and technical innovation.",
   jobTitle: "Tech Leader & Transforming Manager",
   image: "/images/profile.jpg",
   sameAs: ["https://www.linkedin.com/in/bahman-noushabadi/"],

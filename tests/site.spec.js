@@ -100,6 +100,11 @@ test("search and sharing metadata is present", async ({ page, request }) => {
   await page.goto("/");
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute("href", "https://bahmannoushabadi.me/");
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute("content", /opengraph-image/);
+  // Social previews cut descriptions at about 125 characters.
+  for (const selector of ['meta[name="description"]', 'meta[property="og:description"]']) {
+    const description = await page.locator(selector).getAttribute("content");
+    expect(description.length).toBeLessThanOrEqual(125);
+  }
   const person = JSON.parse(await page.locator('script[type="application/ld+json"]').first().textContent());
   expect(person["@type"]).toBe("Person");
   expect((await request.get("/robots.txt")).ok()).toBeTruthy();
