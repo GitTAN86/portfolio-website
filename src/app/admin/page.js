@@ -2715,7 +2715,7 @@ Please edit the context text according to the instructions. Ensure you keep the 
                                 <div style={{ background: 'rgba(255,255,255,0.03)', padding: '20px', borderRadius: '16px', border: '1px solid rgba(255,255,255,0.05)' }}>
                                     <h4 style={{ color: 'white', marginBottom: '15px' }}>Profile Photo</h4>
                                     <div style={{ textAlign: 'center', marginBottom: '15px' }}>
-                                        <img src={profileImage || '/images/pic1.jpg'} style={{ width: '150px', height: '150px', borderRadius: '50%', objectFit: 'cover', border: '3px solid var(--color-primary)', marginBottom: '15px' }} />
+                                        <img src={profileImage || '/images/profile.jpg'} style={{ width: '150px', height: '150px', borderRadius: '50%', objectFit: 'cover', border: '3px solid var(--color-primary)', marginBottom: '15px' }} />
                                     </div>
                                     <input
                                         type="file"
