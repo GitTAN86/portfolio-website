@@ -36,6 +36,13 @@ function localized(raw, fallback, codes) {
   return out;
 }
 
+// Links from the CMS: only http(s) addresses survive, anything else
+// (javascript:, data:, typos) becomes "" so the page leaves the link out.
+function link(raw, fallback) {
+  const value = text(raw, fallback).trim();
+  return /^https?:\/\//i.test(value) ? value : "";
+}
+
 function coordinate(raw, fallback, limit) {
   const number = typeof raw === "string" && raw.trim() !== "" ? Number(raw) : raw;
   if (typeof number === "number" && Number.isFinite(number) && Math.abs(number) <= limit) return number;
@@ -140,7 +147,7 @@ export function normalizeJourney(raw, defaults = DEFAULT_JOURNEY, languages) {
       ),
       passes: list(source.passes, defaults.passes, (item, def) =>
         isObject(item)
-          ? { label: localized(item.label, def?.label, codes), fileUrl: text(item.fileUrl), visible: item.visible !== false }
+          ? { label: localized(item.label, def?.label, codes), fileUrl: link(item.fileUrl), visible: item.visible !== false }
           : null
       ),
       awards: section(source.awards, defaults.awards, (item, def) =>
@@ -150,7 +157,7 @@ export function normalizeJourney(raw, defaults = DEFAULT_JOURNEY, languages) {
         isObject(item) && text(item.name, def?.name)
           ? {
               name: text(item.name, def?.name),
-              url: text(item.url, def?.url),
+              url: link(item.url, def?.url),
               summary: localized(item.summary, def?.summary, codes),
               tags: Array.isArray(item.tags) ? item.tags.filter((tag) => typeof tag === "string") : def?.tags || [],
             }

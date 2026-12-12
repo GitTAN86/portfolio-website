@@ -91,3 +91,16 @@ test("normalizeJourney reads the admin's JSON string", () => {
   expect(journey.enabled).toBe(false);
   expect(pickText(journey.stops[0].title, "en")).toBe("From JSON");
 });
+
+test("CMS links keep only http(s) addresses", () => {
+  const journey = normalizeJourney({
+    passes: [
+      { label: { en: "Bad" }, fileUrl: "javascript:alert(1)" },
+      { label: { en: "Data" }, fileUrl: "data:text/html,hi" },
+      { label: { en: "Good" }, fileUrl: "https://example.com/cv.pdf" },
+    ],
+    projects: { items: [{ name: "X", url: "  JaVaScript:alert(1)" }, { name: "Y", url: "https://example.com" }] },
+  });
+  expect(journey.passes.map((pass) => pass.fileUrl)).toEqual(["", "", "https://example.com/cv.pdf"]);
+  expect(journey.projects.items.map((project) => project.url)).toEqual(["", "https://example.com"]);
+});
