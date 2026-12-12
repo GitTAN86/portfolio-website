@@ -12,6 +12,7 @@ import FeedbackModal from "@/components/FeedbackModal";
 import AdminLink from "@/components/AdminLink";
 import WorldMapSVG from "@/components/WorldMapSVG";
 import { DEFAULT_CMS_DATA } from "@/lib/defaultContent";
+import { scrollToSection } from "@/lib/scrollToSection";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -77,6 +78,14 @@ const HELLO_CLOUD = [
   { text: "Hej", x: 5, y: 6, size: 1.0, font: "'Arial', sans-serif", color: "#FACC15", opacity: 0.44, floatAmt: 14, rotate: 0 }, // 69 Swedish
   { text: "Բարև", x: 95, y: 6, size: 1.0, font: "'Arial', sans-serif", color: "#6366F1", opacity: 0.44, floatAmt: 13, rotate: 0 }, // 70 Armenian
 ];
+
+const HERO_ACTIONS = {
+  en: { cv: "Download CV", contact: "Get in touch" },
+  fa: { cv: "دانلود رزومه", contact: "تماس با من" },
+  de: { cv: "Lebenslauf herunterladen", contact: "Kontakt aufnehmen" },
+  ms: { cv: "Muat turun CV", contact: "Hubungi saya" },
+  es: { cv: "Descargar CV", contact: "Contáctame" },
+};
 
 function WordSplit({ text }) {
   if (!text) return null;
@@ -212,6 +221,7 @@ export default function Home() {
   const wordCloudRef = useRef(null);
   const worldMapRef = useRef(null);
   const heroRevealPlayed = useRef(false);
+  const heroShownOnce = useRef(false);
   const heroTimelineRef = useRef(null);
 
   // ── Skills refs ───────────────────────────────────────────────
@@ -426,19 +436,29 @@ export default function Home() {
     if (!container || !pin || !img || !text || !indic) return;
 
     gsap.killTweensOf([img, text, indic, cloud].filter(Boolean));
-    gsap.set(img, { scale: 0, opacity: 0 });
-    gsap.set(text, { opacity: 0 });
-    gsap.set(indic, { opacity: 0, y: 0 });
     if (cloud) gsap.set(cloud, { scale: 1, opacity: 1 });
-
     const words = Array.from(text.querySelectorAll("[data-word]"));
-    if (words.length > 0) {
-      gsap.set(words, { opacity: 0.1, filter: "blur(8px)", y: 16 });
+
+    // This effect re-runs when CMS data or the language changes. Once the
+    // intro has played, show the new text in place instead of replaying it.
+    if (heroShownOnce.current) {
+      gsap.set(img, { scale: 1, opacity: 1 });
+      gsap.set(text, { opacity: 1 });
+      gsap.set(words, { opacity: 1, filter: "none", y: 0 });
+      heroRevealPlayed.current = true;
+    } else {
+      gsap.set(img, { scale: 0, opacity: 0 });
+      gsap.set(text, { opacity: 0 });
+      gsap.set(indic, { opacity: 0, y: 0 });
+      if (words.length > 0) {
+        gsap.set(words, { opacity: 0.1, filter: "blur(8px)", y: 16 });
+      }
     }
 
     const playHeroReveal = () => {
       if (heroRevealPlayed.current) return;
       heroRevealPlayed.current = true;
+      heroShownOnce.current = true;
 
       if (heroTimelineRef.current) {
         heroTimelineRef.current.kill();
@@ -477,21 +497,9 @@ export default function Home() {
       });
     };
 
-    const resetHeroReveal = () => {
-      if (!heroRevealPlayed.current) return;
-      heroRevealPlayed.current = false;
-
-      if (heroTimelineRef.current) {
-        heroTimelineRef.current.kill();
-      }
-
-      gsap.to(img, { scale: 0, opacity: 0, duration: 0.4 });
-      gsap.to(text, { opacity: 0, duration: 0.4 });
-      if (words.length > 0) {
-        gsap.set(words, { opacity: 0.1, filter: "blur(8px)", y: 16 });
-      }
-      gsap.to(indic, { opacity: 0, y: 20, duration: 0.4 });
-    };
+    // Name, role and actions appear on load: visitors see who this is
+    // without scrolling. Scrolling now only zooms the word cloud away.
+    const revealTimer = setTimeout(playHeroReveal, 300);
 
     const tl = gsap.timeline({
       scrollTrigger: {
@@ -500,32 +508,23 @@ export default function Home() {
         end: "bottom bottom",
         scrub: 1.2,
         invalidateOnRefresh: true,
-        onUpdate: (self) => {
-          if (self.progress >= 0.5) {
-            playHeroReveal();
-          } else if (self.progress < 0.1) {
-            resetHeroReveal();
-          }
-        }
       },
     });
 
-    // Cloud zooms out and disappears in first 50% progress
+    // Cloud zooms out and fades as the visitor scrolls on
     if (cloud) {
       tl.to(cloud, {
-        scale: 1.65,
+        scale: 1.4,
         opacity: 0,
-        ease: "power2.inOut",
-        duration: 0.5
+        ease: "power2.in",
+        duration: 1
       }, 0);
     }
-
-    // Dummy tween to fill out the remaining 50% of pinned space
-    tl.to({}, { duration: 0.5 }, 0.5);
 
     ScrollTrigger.refresh();
 
     return () => {
+      clearTimeout(revealTimer);
       tl.scrollTrigger?.kill();
       if (heroTimelineRef.current) {
         heroTimelineRef.current.kill();
@@ -758,7 +757,7 @@ export default function Home() {
           style={{
             position: "relative",
             width: "100%",
-            height: "200vh",
+            height: "150vh",
             backgroundColor: "transparent",
             opacity: 1,
             transform: "none",
@@ -863,6 +862,7 @@ export default function Home() {
             {/* ── Text Block ── */}
             <div
               ref={textRef}
+              className="hero-intro"
               style={{
                 textAlign: data?.heroTextAlign || "center",
                 fontFamily: data?.heroFontFamily || "inherit",
@@ -882,8 +882,20 @@ export default function Home() {
                 <WordSplit text={locale === "fa" ? "سلام، من" : locale === "de" ? "Hallo, ich bin" : locale === "ms" ? "Helo, saya" : "Hello, I am"} />
               </span>
               <h1 className="name"><WordSplit text={typeof data.heroName === 'object' ? (data.heroName[locale] || data.heroName.en || "") : data.heroName} /></h1>
-              <h3 className="tagline"><WordSplit text={data.heroTagline?.[locale] || data.heroTagline?.["en"] || ""} /></h3>
+              <p className="tagline"><WordSplit text={data.heroTagline?.[locale] || data.heroTagline?.["en"] || ""} /></p>
               <p className="headline"><WordSplit text={data.heroHeadline?.[locale] || data.heroHeadline?.["en"] || ""} /></p>
+              <div className="hero-actions">
+                {data.cvUrl && data.cvUrl !== "#" && (
+                  <a href={data.cvUrl} target="_blank" rel="noopener noreferrer" className="cta-btn cta-btn--primary">
+                    <i className="fa-solid fa-download" aria-hidden="true"></i>
+                    {(HERO_ACTIONS[locale] || HERO_ACTIONS.en).cv}
+                  </a>
+                )}
+                <a href="#contact" className="cta-btn" onClick={(event) => scrollToSection(event, "contact")}>
+                  <i className="fa-regular fa-envelope" aria-hidden="true"></i>
+                  {(HERO_ACTIONS[locale] || HERO_ACTIONS.en).contact}
+                </a>
+              </div>
             </div>
 
             {/* ── Scroll Indicator (Hidden) ── */}
