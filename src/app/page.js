@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import ScrollThemeManager from "@/components/ScrollThemeManager";
+import SiteHeader from "@/components/SiteHeader";
 import ParticleBackground from "@/components/ParticleBackground";
 import About from "@/components/About";
 import Experience from "@/components/Experience";
@@ -85,6 +86,14 @@ const HERO_ACTIONS = {
   de: { cv: "Lebenslauf herunterladen", contact: "Kontakt aufnehmen" },
   ms: { cv: "Muat turun CV", contact: "Hubungi saya" },
   es: { cv: "Descargar CV", contact: "Contáctame" },
+};
+
+const HEADER_LABELS = {
+  en: { about: "About", skills: "Skills", experience: "Experience", contact: "Contact", skip: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu", nav: "Main" },
+  fa: { about: "درباره من", skills: "مهارت‌ها", experience: "سوابق کاری", contact: "تماس", skip: "رفتن به محتوا", openMenu: "باز کردن منو", closeMenu: "بستن منو", nav: "اصلی" },
+  de: { about: "Über mich", skills: "Kompetenzen", experience: "Erfahrung", contact: "Kontakt", skip: "Zum Inhalt springen", openMenu: "Menü öffnen", closeMenu: "Menü schließen", nav: "Hauptmenü" },
+  ms: { about: "Tentang", skills: "Kemahiran", experience: "Pengalaman", contact: "Hubungi", skip: "Langkau ke kandungan", openMenu: "Buka menu", closeMenu: "Tutup menu", nav: "Utama" },
+  es: { about: "Sobre mí", skills: "Habilidades", experience: "Experiencia", contact: "Contacto", skip: "Saltar al contenido", openMenu: "Abrir menú", closeMenu: "Cerrar menú", nav: "Principal" },
 };
 
 function WordSplit({ text }) {
@@ -579,33 +588,24 @@ export default function Home() {
         gsap.killTweensOf(cards);
       };
     } else {
-      // Desktop: Pinned step-by-step card reveal
+      // Desktop: cards finish revealing as the section reaches the top of the
+      // screen, so the menu link to #skills always lands on visible cards.
       const tl = gsap.timeline({
         scrollTrigger: {
           trigger: container,
-          start: "top top",
-          end: "bottom bottom",
-          scrub: 0.4,
+          start: "top 85%",
+          end: "top 15%",
+          scrub: 1,
           invalidateOnRefresh: true,
         },
       });
 
-      // Step 0: Title and Card 1 fade in together (from 0.0 to 1.0)
       if (titleEl) {
-        tl.to(titleEl, { opacity: 1, y: 0, ease: "power2.out", duration: 1.0 }, 0);
+        tl.to(titleEl, { opacity: 1, y: 0, ease: "power2.out", duration: 0.6 }, 0);
       }
-      tl.to(cards[0], { opacity: 1, x: 0, scale: 1, ease: "power3.out", duration: 1.0 }, 0);
-
-      // Step 1..N-1: Each subsequent card gets its own scroll step (duration 1.0 each)
-      for (let i = 1; i < cards.length; i++) {
-        tl.to(cards[i], {
-          opacity: 1,
-          x: 0,
-          scale: 1,
-          ease: "power3.out",
-          duration: 1.0,
-        }, i);
-      }
+      cards.forEach((card, i) => {
+        tl.to(card, { opacity: 1, x: 0, scale: 1, ease: "power3.out", duration: 1.2 }, 0.3 + i * 0.35);
+      });
 
       ScrollTrigger.refresh();
 
@@ -664,6 +664,16 @@ export default function Home() {
     };
   }, [data.experience]);
 
+  const headerLabels = HEADER_LABELS[locale] || HEADER_LABELS.en;
+  const navItems = [
+    data.sectionVisibility?.about !== false && "about",
+    data.sectionVisibility?.skills !== false && "skills",
+    data.sectionVisibility?.experience !== false && "experience",
+    "contact",
+  ]
+    .filter(Boolean)
+    .map((id) => ({ id, label: headerLabels[id] }));
+
   const themes = data.themes || {
     theme1: { bg: "#F9F9FB", text: "#202124", textMuted: "#5f6368", primary: "#4285F4", secondary: "#EA4335", tertiary: "#b100ff" },
     theme2: { bg: "#D4DFEB", text: "#202124", textMuted: "#5f6368", primary: "#4285F4", secondary: "#EA4335", tertiary: "#b100ff" },
@@ -676,41 +686,36 @@ export default function Home() {
       <ScrollThemeManager overrideTheme={data.overrideTheme} />
       {<ParticleBackground />}
 
-      {/* Floating Language Switcher Dropdown */}
-      {(!data.enabledLanguages || data.enabledLanguages.length > 1) && (
-        <div
-          style={{
-            position: "fixed",
-            top: "24px",
-            right: "24px",
-            zIndex: 100,
-            direction: "ltr"
-          }}
-        >
+      <SiteHeader
+        name={typeof data.heroName === "object" ? (data.heroName?.[locale] || data.heroName?.en || "") : data.heroName}
+        items={navItems}
+        labels={headerLabels}
+      >
+        {(!data.enabledLanguages || data.enabledLanguages.length > 1) && (
           <select
-            value={locale}
-            onChange={e => setLocale(e.target.value)}
-            className="lang-switcher-select"
-            aria-label="Language"
-          >
-            {(data.supportedLanguages || [
-              { code: "en", name: "English", flag: "🇬🇧" },
-              { code: "fa", name: "فارسی", flag: "🇮🇷", dir: "rtl" },
-              { code: "de", name: "Deutsch", flag: "🇩🇪" },
-              { code: "ms", name: "Melayu", flag: "🇲🇾" }
-            ]).map(l => {
-              if (l.code === "en" || !data.enabledLanguages || data.enabledLanguages.includes(l.code)) {
-                return (
-                  <option key={l.code} value={l.code} style={{ background: '#1a1a2e', color: 'white' }}>
-                    {l.flag}  {l.name}
-                  </option>
-                );
-              }
-              return null;
-            })}
-          </select>
-        </div>
-      )}
+          value={locale}
+          onChange={e => setLocale(e.target.value)}
+          className="lang-switcher-select"
+          aria-label="Language"
+        >
+          {(data.supportedLanguages || [
+            { code: "en", name: "English", flag: "🇬🇧" },
+            { code: "fa", name: "فارسی", flag: "🇮🇷", dir: "rtl" },
+            { code: "de", name: "Deutsch", flag: "🇩🇪" },
+            { code: "ms", name: "Melayu", flag: "🇲🇾" }
+          ]).map(l => {
+            if (l.code === "en" || !data.enabledLanguages || data.enabledLanguages.includes(l.code)) {
+              return (
+                <option key={l.code} value={l.code} style={{ background: '#1a1a2e', color: 'white' }}>
+                  {l.flag}  {l.name}
+                </option>
+              );
+            }
+            return null;
+          })}
+        </select>
+        )}
+      </SiteHeader>
 
       {/* Dynamic Theme Colors Injection */}
       <style>{`
@@ -907,6 +912,8 @@ export default function Home() {
         </section>
       )}
 
+      <span id="main-content" tabIndex={-1} />
+
       {/* ── ABOUT ME ── */}
       {data.sectionVisibility?.about !== false && (
         <div className="content-wrapper">
@@ -914,7 +921,7 @@ export default function Home() {
         </div>
       )}
 
-      {/* ── SKILLS SECTION (pinned, step-by-step card reveal) ── */}
+      {/* ── SKILLS SECTION (card reveal on scroll) ── */}
       {data.sectionVisibility?.skills !== false && (
         <section
           ref={skillsContainerRef}
@@ -923,7 +930,7 @@ export default function Home() {
           style={{
             position: "relative",
             width: "100%",
-            height: isMobile ? "auto" : (data.skills?.length ? `${data.skills.length * 100}vh` : "400vh"),
+            minHeight: isMobile ? "auto" : "100vh",
             padding: isMobile ? "5rem 0" : "0",
             backgroundColor: "transparent",
             opacity: 1,
@@ -935,16 +942,14 @@ export default function Home() {
             ref={skillsPinRef}
             className="skills-pin"
             style={{
-              position: isMobile ? "relative" : "sticky",
-              top: 0,
+              position: "relative",
               width: "100%",
-              height: isMobile ? "auto" : "100vh",
+              minHeight: isMobile ? "auto" : "100vh",
               display: "flex",
               flexDirection: "column",
               alignItems: "center",
               justifyContent: isMobile ? "flex-start" : "center",
-              overflow: "hidden",
-              padding: isMobile ? "0 1.5rem" : "0 2rem",
+              padding: isMobile ? "0 1.5rem" : "6rem 2rem",
             }}
           >
             <h2
