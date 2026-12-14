@@ -142,3 +142,72 @@ export function holderPagesFor(data = {}, locale = "en") {
     }))
     .filter((page) => page.title || page.paragraphs.length);
 }
+
+// ── Departures board (Projects) and the gate (Contact) ─────────────────
+
+const visibleItems = (part) => (part && part.visible !== false && Array.isArray(part.items) ? part.items : []);
+
+/**
+ * The departures board: one row per project and the awards as lounge
+ * passes. Status: the CMS text if set, else Live (with the link) or On
+ * request.
+ */
+export function boardFor(data = {}, locale = "en") {
+  const journey = data.journey || {};
+  const projects = visibleItems(journey.projects)
+    .filter((project) => asText(project?.name, locale))
+    .map((project) => {
+      const custom = asText(project.status || "", locale);
+      const url = typeof project.url === "string" ? project.url : "";
+      const summary = asText(project.summary || "", locale);
+      return {
+        name: asText(project.name, locale),
+        summary,
+        // English shown in place of a missing translation is marked as such,
+        // so it is read and laid out left to right.
+        summaryLang: summary && locale !== "en" && !own(project.summary, locale) ? "en" : locale,
+        tags: Array.isArray(project.tags) ? project.tags : [],
+        url,
+        status: custom ? { kind: "custom", text: custom } : { kind: url ? "live" : "request", text: "" },
+      };
+    });
+  const awards = visibleItems(journey.awards)
+    .map((award) => ({
+      title: asText(award?.title || "", locale),
+      titleLang: locale !== "en" && !own(award?.title, locale) ? "en" : locale,
+      year: typeof award?.year === "string" ? award.year : "",
+    }))
+    .filter((award) => award.title);
+  return { projects, awards };
+}
+
+/**
+ * The departure gate: the gate number is the count of Journey stops, the
+ * headline the last stop's title; check-in desks for the channels that are
+ * set; boarding passes from the Journey's passes.
+ */
+export function gateFor(data = {}, locale = "en") {
+  const journey = data.journey || {};
+  const stops = (journey.stops || []).filter((stop) => stop.visible !== false && stop.kind !== "intro");
+  const last = stops[stops.length - 1];
+  const passport = passportFor(data, locale);
+  const field = (value) => (typeof value === "string" ? value.trim() : "");
+  const desks = [];
+  const linkedin = field(data.linkedin);
+  if (/^https?:\/\//i.test(linkedin)) desks.push({ kind: "linkedin", href: linkedin });
+  const email = field(data.email);
+  if (email.includes("@")) desks.push({ kind: "email", href: `mailto:${email}` });
+  const whatsapp = field(data.whatsapp).replace(/\D/g, "");
+  if (whatsapp) desks.push({ kind: "whatsapp", href: `https://wa.me/${whatsapp}` });
+  return {
+    number: stops.length,
+    headline: last ? asText(last.title, locale) : "",
+    replyTime: asText(journey.gate?.replyTime || "", locale),
+    desks,
+    passes: Array.isArray(journey.passes) ? journey.passes : [],
+    cvUrl: passport.cvUrl,
+    from: passport.basedIn,
+    to: passport.nextDestination,
+    passenger: [passport.givenName, passport.surname].filter(Boolean).join(" "),
+  };
+}

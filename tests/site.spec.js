@@ -92,11 +92,15 @@ test("reduced motion shows the finished page", async ({ page }) => {
   await expect(page.locator(".journey-chapter").last()).toHaveCSS("opacity", "1");
 });
 
+// The dialog is opened by the Journey's postcard (journey-extras tests that
+// path); here it is opened the same way, with the postcard's event.
 test("feedback dialog opens, traps focus and closes with Escape", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /feedback/i }).click();
+  await page.locator("#journey[data-ready]").waitFor({ state: "attached" });
+  await page.evaluate(() => window.dispatchEvent(new CustomEvent("open-feedback")));
   const dialog = page.getByRole("dialog");
   await expect(dialog).toBeVisible();
+
   await page.keyboard.press("Escape");
   await expect(dialog).toBeHidden();
 });

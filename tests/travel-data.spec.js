@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 import { normalizeJourney } from "../src/lib/journey/normalize.js";
-import { passportFor } from "../src/lib/travel/toTravelWorld.js";
+import { boardFor, gateFor, passportFor } from "../src/lib/travel/toTravelWorld.js";
 
 // The travel-world documents are built from the CMS data the site already
 // has; nothing is typed twice. No browser needed.
@@ -142,4 +142,54 @@ test("holder pages come from the About slides", () => {
   const pages = holderPagesFor({ aboutSlides: [{ image: "/a.jpg", title: { en: "Me" }, text: { en: "<p>One</p><p>Two</p>" } }] }, "en");
   expect(pages).toEqual([{ image: "/a.jpg", title: "Me", paragraphs: ["One", "Two"] }]);
   expect(holderPagesFor({}, "en")).toEqual([]);
+});
+
+// ── Round 7: departures board and the gate ───────────────────────────
+
+test("board: one row per project, status Live with a link or On request", () => {
+  const board = boardFor(data(), "en");
+  expect(board.projects.map((p) => p.name)).toEqual(["ChapterVerve", "Job Agent Ecosystem", "DocForge", "bahmannoushabadi.me"]);
+  expect(board.projects[0].status).toEqual({ kind: "live", text: "" });
+  expect(board.projects[1].status).toEqual({ kind: "request", text: "" });
+  expect(board.projects[0].tags).toContain("Gemini");
+  expect(board.awards[0]).toMatchObject({ title: "Elite Champion and Exceptional Manager Performer", year: "2025" });
+});
+
+test("board: a CMS status overrides the default", () => {
+  const journey = normalizeJourney({ projects: { visible: true, items: [{ name: "X", url: "", status: { en: "Boarding soon" } }] } });
+  expect(boardFor(data({ journey }), "en").projects[0].status).toEqual({ kind: "custom", text: "Boarding soon" });
+});
+
+test("board: hidden or empty lists give nothing", () => {
+  const journey = normalizeJourney({ projects: { visible: false, items: [] }, awards: { visible: true, items: [] } });
+  const board = boardFor(data({ journey }), "en");
+  expect(board.projects).toEqual([]);
+  expect(board.awards).toEqual([]);
+});
+
+test("gate: number, headline from the last stop, desks and passes", () => {
+  const gate = gateFor(data({ linkedin: "https://linkedin.com/in/x", email: "a@b.c", whatsapp: "+60 19-490" }), "en");
+  expect(gate.number).toBe(data().journey.stops.filter((s) => s.visible !== false && s.kind !== "intro").length);
+  expect(gate.headline).toBe("Next destination: your team?");
+  expect(gate.desks).toEqual([
+    { kind: "linkedin", href: "https://linkedin.com/in/x" },
+    { kind: "email", href: "mailto:a@b.c" },
+    { kind: "whatsapp", href: "https://wa.me/6019490" },
+  ]);
+  expect(gate.from).toBe("Kuala Lumpur, Malaysia");
+  expect(gate.to).toBe("Europe");
+  expect(gate.passenger).toBe("Bahman Noushabadi");
+});
+
+test("gate: missing channels are left out; reply time is empty by default", () => {
+  const gate = gateFor(data({ linkedin: "", email: "", whatsapp: "" }), "en");
+  expect(gate.desks).toEqual([]);
+  expect(gate.replyTime).toBe("");
+});
+
+test("board: an English fallback is marked as English on another page language", () => {
+  const board = boardFor(data(), "fa");
+  expect(board.projects[0].summaryLang).toBe("en");
+  expect(boardFor(data(), "en").projects[0].summaryLang).toBe("en");
+  expect(board.awards[0].titleLang).toBe("en");
 });

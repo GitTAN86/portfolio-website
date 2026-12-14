@@ -30,7 +30,6 @@ export default function BoardingPasses({ passes, cvUrl, locale, labels, name, fr
               href={pass.url}
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={`${label} ${labels.passFile}`}
               onClick={tear}
             >
               <span className="boarding-pass__main">
@@ -57,6 +56,7 @@ export default function BoardingPasses({ passes, cvUrl, locale, labels, name, fr
                 <span className="boarding-pass__barcode" aria-hidden="true"></span>
                 PDF
               </span>
+              <span className="visually-hidden"> ({labels.passFile})</span>
             </a>
           </li>
         );

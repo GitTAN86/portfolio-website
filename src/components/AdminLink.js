@@ -1,8 +1,9 @@
 import Link from "next/link";
 
-export default function AdminLink() {
+// The admin lock, in the footer line under the gate.
+export default function AdminLink({ label = "Admin portal" }) {
     return (
-        <Link href="/admin" className="admin-link-btn" title="Admin portal" aria-label="Admin portal">
+        <Link href="/admin" className="admin-link-btn" title={label} aria-label={label}>
             <i className="fa-solid fa-lock" aria-hidden="true"></i>
         </Link>
     );

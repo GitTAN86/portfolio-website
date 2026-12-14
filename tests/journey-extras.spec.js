@@ -37,7 +37,7 @@ test("boarding passes link to both CVs", async ({ page }) => {
   await expect(passes.nth(1)).toHaveAttribute("href", AI_CV);
   for (const index of [0, 1]) {
     await expect(passes.nth(index)).toHaveAttribute("target", "_blank");
-    await expect(passes.nth(index)).toHaveAttribute("aria-label", /CV \(PDF, opens in a new tab\)/);
+    await expect(passes.nth(index)).toHaveAccessibleName(/CV \(PDF, opens in a new tab\)/);
   }
 });
 
@@ -98,9 +98,9 @@ test("projects and awards are listed", async ({ page }) => {
   await page.route(BLOCKED, (route) => route.abort());
   await page.goto("/");
   const projects = page.locator("#projects");
-  await expect(projects.locator(".project-card")).toHaveCount(4);
+  await expect(projects.locator(".board__row")).toHaveCount(4);
   await expect(projects).toContainText("ChapterVerve");
-  await expect(projects.locator(".award")).toHaveCount(2);
+  await expect(projects.locator(".lounge__pass")).toHaveCount(2);
   await expect(page.locator('.site-nav a[href="#projects"]')).toBeAttached();
 });
 

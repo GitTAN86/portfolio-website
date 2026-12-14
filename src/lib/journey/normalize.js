@@ -156,6 +156,8 @@ export function normalizeJourney(raw, defaults = DEFAULT_JOURNEY, languages) {
       stamps: list(source.stamps, defaults.stamps, (item, def) =>
         isObject(item) ? { label: localized(item.label, def?.label, codes), icon: text(item.icon, def?.icon) } : null
       ),
+      // The gate's reply-time sentence; empty by default.
+      gate: { replyTime: localized(source.gate?.replyTime, defaults.gate?.replyTime, codes) },
       passes: list(source.passes, defaults.passes, (item, def) =>
         isObject(item)
           ? { label: localized(item.label, def?.label, codes), fileUrl: link(item.fileUrl), visible: item.visible !== false }
@@ -171,6 +173,9 @@ export function normalizeJourney(raw, defaults = DEFAULT_JOURNEY, languages) {
               url: link(item.url, def?.url),
               summary: localized(item.summary, def?.summary, codes),
               tags: Array.isArray(item.tags) ? item.tags.filter((tag) => typeof tag === "string") : def?.tags || [],
+              // Optional board status ("Boarding soon"); empty means Live
+              // with a link, or On request.
+              status: localized(item.status, def?.status, codes),
             }
           : null
       ),

@@ -4,11 +4,11 @@ import { useState, useEffect } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import VisitTracker from "@/components/VisitTracker";
 import PinnedPassport from "@/components/travel/PinnedPassport";
-import Footer from "@/components/Footer";
+import DeparturesBoard, { hasBoard } from "@/components/travel/DeparturesBoard";
+import Gate from "@/components/travel/Gate";
 import FeedbackModal from "@/components/FeedbackModal";
 import AdminLink from "@/components/AdminLink";
 import Journey from "@/components/journey/Journey";
-import Projects, { hasProjectsSection } from "@/components/Projects";
 import { useLiteMode } from "@/lib/journey/useLiteMode";
 import { journeyLabels } from "@/lib/journey/labels";
 import { DEFAULT_CMS_DATA } from "@/lib/defaultContent";
@@ -198,11 +198,12 @@ export default function Home() {
   }, []);
 
   const headerLabels = HEADER_LABELS[locale] || HEADER_LABELS.en;
+  const siteName = typeof data.heroName === "object" ? (data.heroName?.[locale] || data.heroName?.en || "") : data.heroName;
   const navItems = [
     "journey",
     data.sectionVisibility?.about !== false && "about",
     data.sectionVisibility?.skills !== false && "skills",
-    hasProjectsSection(data.journey) && "projects",
+    hasBoard(data, locale) && "projects",
     "contact",
   ]
     .filter(Boolean)
@@ -213,7 +214,7 @@ export default function Home() {
       <VisitTracker />
 
       <SiteHeader
-        name={typeof data.heroName === "object" ? (data.heroName?.[locale] || data.heroName?.en || "") : data.heroName}
+        name={siteName}
         items={navItems}
         labels={headerLabels}
       >
@@ -254,20 +255,21 @@ export default function Home() {
 
       <span id="main-content" tabIndex={-1} />
 
-      <Journey data={data} locale={locale} lite={lite} />
-
-      <PinnedPassport data={data} locale={locale} />
-
-      <Projects journey={data.journey} locale={locale} />
-
-      {/* ── DOWNSTREAM CONTENT ── */}
-      <main className="content-wrapper">
-        <div style={{ height: "2rem" }} />
-        <Footer data={data} locale={locale} />
+      <main>
+        <Journey data={data} locale={locale} lite={lite} />
+        <PinnedPassport data={data} locale={locale} />
+        <DeparturesBoard data={data} locale={locale} />
+        <Gate data={data} locale={locale} />
       </main>
 
-      <FeedbackModal />
-      <AdminLink />
+      <footer className="gate-footer">
+        <p>
+          &copy; {new Date().getFullYear()} {siteName}. {journeyLabels(locale).rights}
+        </p>
+        <AdminLink label={journeyLabels(locale).admin} />
+      </footer>
+
+      <FeedbackModal locale={locale} />
     </>
   );
 }
