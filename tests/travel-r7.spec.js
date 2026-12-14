@@ -176,3 +176,13 @@ test("Persian mirrors the board and the gate", async ({ page }, testInfo) => {
   );
   expect(intro).toBeGreaterThan(passes);
 });
+
+test("the page is never wider than the screen", async ({ page }) => {
+  await blockFirebase(page);
+  await page.goto("/");
+  await waitForStage(page);
+  // Compared with the device's own width: on a phone, wider content makes
+  // the browser zoom out, which also widens innerWidth.
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  expect(scrollWidth).toBeLessThanOrEqual(page.viewportSize().width);
+});
