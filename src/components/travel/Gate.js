@@ -5,6 +5,7 @@ import { journeyLabels } from "@/lib/journey/labels";
 import { gateFor } from "@/lib/travel/toTravelWorld";
 import { sendFeedback } from "@/lib/sendFeedback";
 import BoardingPasses from "@/components/journey/BoardingPasses";
+import Backdrop from "./Backdrop";
 
 const DESKS = {
   linkedin: { icon: "fa-brands fa-linkedin", label: "deskLinkedin", external: true },
@@ -77,6 +78,7 @@ export default function Gate({ data, locale }) {
 
   return (
     <section id="contact" className="gate" aria-labelledby="gate-title">
+      <Backdrop name="gate" />
       <div className="gate__intro">
         <p className="gate__sign">
           <strong>
@@ -84,7 +86,9 @@ export default function Gate({ data, locale }) {
           </strong>
           <span>{labels.boarding}</span>
         </p>
-        <h2 id="gate-title">{gate.headline || labels.contact}</h2>
+        <h2 id="gate-title" {...(gate.headline && gate.headlineLang !== locale ? { lang: gate.headlineLang, dir: "ltr" } : {})}>
+          {gate.headline || labels.contact}
+        </h2>
         <p className="gate__lead">
           {labels.gateLead}
           {gate.replyTime && ` ${gate.replyTime}`}

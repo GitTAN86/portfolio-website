@@ -202,6 +202,7 @@ export function gateFor(data = {}, locale = "en") {
   return {
     number: stops.length,
     headline: last ? asText(last.title, locale) : "",
+    headlineLang: last && locale !== "en" && !own(last.title, locale) ? "en" : locale,
     replyTime: asText(journey.gate?.replyTime || "", locale),
     desks,
     passes: Array.isArray(journey.passes) ? journey.passes : [],

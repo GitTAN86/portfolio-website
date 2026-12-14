@@ -193,3 +193,8 @@ test("board: an English fallback is marked as English on another page language",
   expect(boardFor(data(), "en").projects[0].summaryLang).toBe("en");
   expect(board.awards[0].titleLang).toBe("en");
 });
+
+test("gate: an English headline on another page language is marked as English", () => {
+  expect(gateFor(data(), "fa").headlineLang).toBe("en");
+  expect(gateFor(data(), "en").headlineLang).toBe("en");
+});

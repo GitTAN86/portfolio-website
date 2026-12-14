@@ -186,3 +186,47 @@ test("the page is never wider than the screen", async ({ page }) => {
   const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
   expect(scrollWidth).toBeLessThanOrEqual(page.viewportSize().width);
 });
+
+test("the board and the gate sit in front of night-airport scenes that load lazily and stay silent", async ({ page }, testInfo) => {
+  await blockFirebase(page);
+  await page.goto("/");
+  await waitForStage(page);
+  for (const [id, name] of [["projects", "terminal"], ["contact", "gate"]]) {
+    const img = page.locator(`#${id} .backdrop img`);
+    await expect(img).toHaveCount(1);
+    await expect(img).toHaveAttribute("alt", "");
+    await expect(img).toHaveAttribute("loading", "lazy");
+    await expect(page.locator(`#${id} .backdrop`)).toHaveAttribute("aria-hidden", "true");
+    await scrollToSection(page, id);
+    await expect.poll(() => img.evaluate((element) => element.currentSrc)).toContain(
+      testInfo.project.name === "mobile" ? `${name}-720.webp` : `${name}-1920.webp`
+    );
+  }
+});
+
+test("flap rows never end in a blank tile; a long one-word name stays on one row on wide screens", async ({ page }, testInfo) => {
+  await blockFirebase(page);
+  await page.goto("/");
+  await waitForStage(page);
+  const blanks = await page.locator("#projects .flap__letter").evaluateAll((letters) => letters.filter((l) => !l.textContent.trim()).length);
+  expect(blanks).toBe(0);
+  test.skip(testInfo.project.name !== "desktop", "phones wrap long names");
+  const tops = await page
+    .locator("#projects .board__row")
+    .nth(3)
+    .locator(".flap__letter")
+    .evaluateAll((letters) => letters.map((l) => Math.round(l.getBoundingClientRect().top)));
+  expect(tops.length).toBe("bahmannoushabadi.me".length);
+  expect(new Set(tops).size).toBe(1);
+});
+
+
+test("built-with tags are separate items, never a separator at a line edge", async ({ page }) => {
+  await blockFirebase(page);
+  await page.goto("/");
+  await waitForStage(page);
+  const first = page.locator("#projects .board__row").first().locator(".board__built li");
+  await expect(first).toHaveCount(6);
+  await expect(first.first()).toHaveText("Gemini");
+  expect(await page.locator("#projects .board__built").first().innerText()).not.toContain("·");
+});

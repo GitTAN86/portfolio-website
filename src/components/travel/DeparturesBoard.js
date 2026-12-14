@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { journeyLabels } from "@/lib/journey/labels";
 import { boardFor } from "@/lib/travel/toTravelWorld";
+import Backdrop from "./Backdrop";
 
 /** Whether the page has a Projects section (board, lounge or both). */
 export const hasBoard = (data, locale) => {
@@ -11,28 +12,26 @@ export const hasBoard = (data, locale) => {
 };
 
 // One project's name as split-flap letters, grouped by word so a long name
-// wraps between words (a blank tile stands for each space). Screen readers
-// get the name once, as text; the flaps are decoration.
+// wraps between words (the space is a gap, so no row ends in a blank tile);
+// long names get smaller tiles. Screen readers get the name once, as text;
+// the flaps are decoration.
+const LONG_NAME = 14;
 function Flaps({ name, offset }) {
-  const words = name.split(" ");
+  const words = name.split(" ").filter(Boolean);
   let index = offset;
   return (
     <>
       <span className="visually-hidden">{name}</span>
-      <span className="flap" aria-hidden="true">
-        {words.map((word, w) => {
-          const letters = Array.from(word);
-          if (w < words.length - 1) letters.push(" ");
-          return (
-            <span key={w} className="flap__word">
-              {letters.map((letter, l) => (
-                <span key={l} className="flap__letter" style={{ "--i": index++ }}>
-                  {letter === " " ? "\u00a0" : letter}
-                </span>
-              ))}
-            </span>
-          );
-        })}
+      <span className={`flap${name.length > LONG_NAME ? " flap--long" : ""}`} aria-hidden="true">
+        {words.map((word, w) => (
+          <span key={w} className="flap__word">
+            {Array.from(word).map((letter, l) => (
+              <span key={l} className="flap__letter" style={{ "--i": index++ }}>
+                {letter}
+              </span>
+            ))}
+          </span>
+        ))}
       </span>
     </>
   );
@@ -102,6 +101,7 @@ export default function DeparturesBoard({ data, locale }) {
 
   return (
     <section id="projects" className="departures" aria-labelledby="projects-title">
+      <Backdrop name="terminal" />
       {projects.length > 0 ? (
         <div ref={boardRef} className="board">
           {heading}
@@ -124,7 +124,13 @@ export default function DeparturesBoard({ data, locale }) {
                     {project.summary}
                   </td>
                   <td className="board__built" dir="ltr">
-                    {project.tags.join(" · ")}
+                    {project.tags.length > 0 && (
+                      <ul>
+                        {project.tags.map((tag) => (
+                          <li key={tag}>{tag}</li>
+                        ))}
+                      </ul>
+                    )}
                   </td>
                   <Status project={project} labels={labels} />
                 </tr>
