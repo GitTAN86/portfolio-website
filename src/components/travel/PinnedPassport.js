@@ -200,12 +200,18 @@ export default function PinnedPassport({ data, locale }) {
             index < faces.length - 1 ? clamp(progress - index, 0, 1) : 0;
           face.style.setProperty("--t", turned.toFixed(4));
           face.style.zIndex = String(faces.length - index + 10);
+          // A page turned past halfway shows its back: made transparent here
+          // rather than trusting backface-visibility, which some browsers
+          // (Safari) ignore for pages with blended or transformed content.
+          // Transparent, not hidden, so screen readers still read it.
+          face.style.opacity = turned >= 0.5 ? "0" : "";
         });
         leaves.forEach((leaf) => leaf.style.removeProperty("--t"));
       } else {
         faces.forEach((face) => {
           face.style.removeProperty("--t");
           face.style.zIndex = "";
+          face.style.opacity = "";
         });
         leaves.forEach((leaf, index) => {
           const turned = pinned ? clamp(progress - index, 0, 1) : 0;
@@ -213,6 +219,11 @@ export default function PinnedPassport({ data, locale }) {
           // Unturned leaves stack on the right with the next one on top;
           // turned leaves stack on the left with the latest on top.
           leaf.style.zIndex = String(turned < 0.5 ? 100 - index : 200 + index);
+          // Only the side facing the reader is drawn (see above).
+          const front = leaf.querySelector(".passport-book__face--front");
+          const back = leaf.querySelector(".passport-book__face--back");
+          if (front) front.style.opacity = pinned && turned >= 0.5 ? "0" : "";
+          if (back) back.style.opacity = pinned && turned < 0.5 ? "0" : "";
         });
       }
 

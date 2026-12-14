@@ -122,3 +122,27 @@ test("modern look: a dark biometric data page with chip and ghost photo", async 
   expect(font).toMatch(/Space Grotesk/);
 });
 
+
+test("a turned page's other side is hidden, never drawn through the next page", async ({ page }, testInfo) => {
+  await page.goto("/");
+  await waitForStage(page);
+  await page.locator("#passport[data-paginated]").waitFor({ state: "attached" });
+  const last = await page.locator("#passport").evaluate((element) => Number(element.dataset.units) - 1);
+  await scrollToTurn(page, last);
+  const faces = await page.locator("#passport .passport-book__face").evaluateAll((all) =>
+    all.map((face) => {
+      const own = face.style.getPropertyValue("--t");
+      const leaf = face.closest(".passport-book__leaf");
+      const t = parseFloat(own || (leaf && leaf.style.getPropertyValue("--t")) || "0");
+      return { opacity: getComputedStyle(face).opacity, t, kind: face.className };
+    })
+  );
+  const single = testInfo.project.name === "mobile";
+  for (const face of faces) {
+    const turned = face.t >= 0.5;
+    const shouldShow = single ? !turned : face.kind.includes("--front") ? !turned : face.kind.includes("--back") ? turned : true;
+    if (!shouldShow) expect(face.opacity, face.kind).toBe("0");
+  }
+  // On the last spread at least one face is hidden (a turned leaf's front, or a turned single page).
+  expect(faces.some((face) => face.opacity === "0")).toBe(true);
+});
