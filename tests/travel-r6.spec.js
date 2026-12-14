@@ -28,8 +28,8 @@ test("About is an open passport: the holder and the travel record", async ({ pag
   await blockFirebase(page);
   await page.goto("/");
   await waitForStage(page);
-  const spread = page.locator("#about .spread");
-  await expect(spread.locator(".spread__page")).toHaveCount(2);
+  const spread = page.locator("#passport");
+  await expect(spread.locator(".passport-page")).toHaveCount(4);
   await expect(spread.locator(".holder")).toContainText("Originally from Iran");
   const rows = spread.locator(".record li");
   await expect(rows).toHaveCount(7);
@@ -43,7 +43,7 @@ test("several About slides become pages you can turn", async ({ page }) => {
   await blockFirebase(page);
   await page.goto("/");
   await waitForStage(page);
-  const about = page.locator("#about");
+  const about = page.locator("#passport");
   const count = about.locator(".holder__count");
   await expect(count).toHaveText(/^1 \/ \d+$/);
   const before = await about.locator(".holder__text").innerText();
@@ -58,8 +58,8 @@ test("one About slide: no page-turn buttons", async ({ page }) => {
   await serveFields(page, { aboutSlides: { arrayValue: { values: [slide("Solo", "<p>Only page.</p>")] } } });
   await page.goto("/");
   await waitForStage(page);
-  await expect(page.locator("#about .holder__text")).toHaveText("Only page.");
-  await expect(page.locator("#about").getByRole("button", { name: /next page|previous page/i })).toHaveCount(0);
+  await expect(page.locator("#passport .holder__text")).toHaveText("Only page.");
+  await expect(page.locator("#passport").getByRole("button", { name: /next page|previous page/i })).toHaveCount(0);
 });
 
 test("HTML in the About text is shown as text and never runs", async ({ page }) => {
@@ -72,8 +72,8 @@ test("HTML in the About text is shown as text and never runs", async ({ page }) 
   });
   await page.goto("/");
   await waitForStage(page);
-  await expect(page.locator("#about .holder__text p")).toHaveText(["Hello", "World"]);
-  await expect(page.locator("#about .holder__text img, #about .holder__text script")).toHaveCount(0);
+  await expect(page.locator("#passport .holder__text p")).toHaveText(["Hello", "World"]);
+  await expect(page.locator("#passport .holder__text img, #passport .holder__text script")).toHaveCount(0);
   expect(await page.evaluate(() => window.__xss)).toBeUndefined();
 });
 
@@ -81,11 +81,11 @@ test("Skills are visa stamps; certifications are entry stamps", async ({ page })
   await blockFirebase(page);
   await page.goto("/");
   await waitForStage(page);
-  const visas = page.locator("#skills .visa");
+  const visas = page.locator("#passport .visa");
   await expect(visas).toHaveCount(4);
   await expect(visas.first()).toContainText("Operations Management");
   await expect(visas.first()).toContainText("KPI/SLA");
-  const entries = page.locator("#skills .entry-stamp");
+  const entries = page.locator("#passport .entry-stamp");
   await expect(entries).toHaveCount(3);
   await expect(entries.first()).toContainText("Generative AI Developer");
 });
@@ -98,7 +98,7 @@ test("Persian mirrors the passport pages", async ({ page }, testInfo) => {
   await page.locator(".site-header select").first().selectOption("fa");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
   const [holder, record] = await page.evaluate(() =>
-    [".holder", ".record"].map((s) => document.querySelector(`#about ${s}`).closest(".spread__page").getBoundingClientRect().left)
+    [".holder", ".record"].map((s) => document.querySelector(`#passport ${s}`).closest(".passport-page").getBoundingClientRect().left)
   );
   expect(holder).toBeGreaterThan(record);
 });
@@ -135,7 +135,7 @@ test("Journey layers never reach into Skills", async ({ page }) => {
   await page.goto("/");
   await waitForStage(page);
   await scrollToSection(page, "skills");
-  expect(await overlapWith(page, ".journey-globe-slot canvas, .journey-rail, .journey-card", "skills")).toBe(0);
+  expect(await overlapWith(page, ".journey-globe-slot canvas, .journey-rail, .journey-card", "passport")).toBe(0);
 });
 
 // The only write the public page makes on load is the visit record (the

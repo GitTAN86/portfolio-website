@@ -3,8 +3,7 @@
 import { useState, useEffect } from "react";
 import SiteHeader from "@/components/SiteHeader";
 import VisitTracker from "@/components/VisitTracker";
-import PassportSpread from "@/components/travel/PassportSpread";
-import Visas from "@/components/travel/Visas";
+import PinnedPassport from "@/components/travel/PinnedPassport";
 import Footer from "@/components/Footer";
 import FeedbackModal from "@/components/FeedbackModal";
 import AdminLink from "@/components/AdminLink";
@@ -257,9 +256,7 @@ export default function Home() {
 
       <Journey data={data} locale={locale} lite={lite} />
 
-      {data.sectionVisibility?.about !== false && <PassportSpread data={data} locale={locale} />}
-
-      {data.sectionVisibility?.skills !== false && <Visas data={data} locale={locale} />}
+      <PinnedPassport data={data} locale={locale} />
 
       <Projects journey={data.journey} locale={locale} />
 

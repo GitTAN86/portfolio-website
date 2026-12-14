@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { journeyLabels } from "@/lib/journey/labels";
 import { passportFor } from "@/lib/travel/toTravelWorld";
 import { scrollToSection } from "@/lib/scrollToSection";
@@ -21,6 +22,42 @@ function FieldLabel({ name, labels, second, secondLocale }) {
   );
 }
 
+// The holographic sheen follows the pointer over the card; on touch screens
+// it drifts as the page scrolls. With reduced motion it stays still.
+function usePointerSheen() {
+  const ref = useRef(null);
+  useEffect(() => {
+    const card = ref.current;
+    if (!card || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    let frame = 0;
+    let next = null;
+    const apply = () => {
+      frame = 0;
+      if (!next) return;
+      card.style.setProperty("--sheen-x", `${next.x.toFixed(1)}%`);
+      card.style.setProperty("--sheen-y", `${next.y.toFixed(1)}%`);
+    };
+    const set = (x, y) => {
+      next = { x, y };
+      if (!frame) frame = requestAnimationFrame(apply);
+    };
+    const onPointer = (event) => {
+      const box = card.getBoundingClientRect();
+      set(((event.clientX - box.left) / box.width) * 100, ((event.clientY - box.top) / box.height) * 100);
+    };
+    const onScroll = () => set(62 - Math.min(window.scrollY / 8, 50), 38 + Math.min(window.scrollY / 12, 40));
+    const hover = window.matchMedia("(hover: hover)").matches;
+    if (hover) card.addEventListener("pointermove", onPointer);
+    else window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      card.removeEventListener("pointermove", onPointer);
+      window.removeEventListener("scroll", onScroll);
+    };
+  }, []);
+  return ref;
+}
+
 // The start screen: a passport data page beside the globe. Field labels are
 // bilingual like a real passport: the page language plus Persian (English
 // on the Persian page). The name is the page's h1; the split name fields
@@ -32,20 +69,24 @@ export default function Passport({ data, locale }) {
   const second = journeyLabels(secondLocale);
   const secondDir = secondLocale === "fa" ? "rtl" : "ltr";
 
+  const cardRef = usePointerSheen();
   const label = (name) => <FieldLabel name={name} labels={labels} second={second} secondLocale={secondLocale} />;
 
   return (
-    <article className="passport" aria-labelledby="journey-title">
+    <article ref={cardRef} className="passport" aria-labelledby="journey-title">
       <div className="passport__top">
-        <span>
-          <i className="fa-solid fa-earth-asia" aria-hidden="true"></i>
-          {labels.passportTitle}
-        </span>
-        {second.passportTitle !== labels.passportTitle && (
-          <span lang={secondLocale} dir={secondDir} aria-hidden="true">
-            {second.passportTitle}
+        <span className="passport__titles">
+          <span>
+            <i className="fa-solid fa-earth-asia" aria-hidden="true"></i>
+            {labels.passportTitle}
           </span>
-        )}
+          {second.passportTitle !== labels.passportTitle && (
+            <span lang={secondLocale} dir={secondDir} aria-hidden="true">
+              {second.passportTitle}
+            </span>
+          )}
+        </span>
+        <span className="passport__chip" aria-hidden="true"></span>
       </div>
 
       <h1 id="journey-title" className="visually-hidden">
@@ -99,6 +140,8 @@ export default function Passport({ data, locale }) {
           </dl>
         </div>
       </div>
+
+      {passport.photo && <img src={passport.photo} alt="" className="passport__ghost" aria-hidden="true" loading="lazy" decoding="async" />}
 
       <div className="passport__actions">
         {passport.cvUrl && (

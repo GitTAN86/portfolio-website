@@ -36,7 +36,7 @@ test("home page loads without errors or blocked requests", async ({ page }) => {
 
 test("fallback content and images load when the CMS is unreachable", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#skills .visa")).toHaveCount(4);
+  await expect(page.locator("#passport .visa")).toHaveCount(4);
   await expect(page.locator(".journey-chapter").first()).toBeAttached();
   const brokenImages = await page.evaluate(async () => {
     const images = [...document.images];

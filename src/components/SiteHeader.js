@@ -14,14 +14,16 @@ const useActiveSection = (ids) => {
       .filter(Boolean);
     if (sections.length === 0) return;
 
-    // Exactly one section is current: the one crossing the middle of the
-    // screen, re-checked every scroll frame so a fast trip can't skip it.
+    // Exactly one section is current: the last one whose top has reached the
+    // middle of the screen (About and Skills are markers inside the passport,
+    // so they have a top but no height). Re-checked every scroll frame so a
+    // fast trip can't skip it.
     const pick = () => {
       frame = 0;
       const middle = window.innerHeight / 2;
-      const current = sections.find((section) => {
-        const rect = section.getBoundingClientRect();
-        return rect.top <= middle && rect.bottom >= middle;
+      let current = null;
+      sections.forEach((section) => {
+        if (section.getBoundingClientRect().top <= middle) current = section;
       });
       if (current) setActiveId(current.id);
     };

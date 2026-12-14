@@ -15,7 +15,7 @@ const expectNoOverlapAtAbout = async (page) => {
   for (const step of [0, 120, 180]) {
     await page.evaluate((dy) => window.scrollBy({ top: dy, behavior: "instant" }), step);
     await nextFrames(page, 3);
-    expect(await overlapWith(page, LAYERS, "about"), `overlap after scrolling ${step}px more`).toBe(0);
+    expect(await overlapWith(page, LAYERS, "passport"), `overlap after scrolling ${step}px more`).toBe(0);
   }
 };
 
