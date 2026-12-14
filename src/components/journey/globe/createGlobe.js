@@ -119,11 +119,16 @@ const textTexture = (text, color) => {
   canvas.width = 256;
   canvas.height = 64;
   const ctx = canvas.getContext("2d");
-  ctx.font = "600 34px 'Space Grotesk', system-ui, sans-serif";
+  ctx.font = "700 38px 'Space Grotesk', system-ui, sans-serif";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  // A dark outline keeps the word readable over the bright dots.
+  ctx.lineJoin = "round";
+  ctx.lineWidth = 7;
+  ctx.strokeStyle = "rgba(5, 8, 20, 0.85)";
+  ctx.strokeText(text, 128, 34);
   ctx.shadowColor = color;
-  ctx.shadowBlur = 12;
+  ctx.shadowBlur = 14;
   ctx.fillStyle = color;
   ctx.fillText(text, 128, 34);
   const texture = new CanvasTexture(canvas);
@@ -325,7 +330,7 @@ export function createGlobe(canvas, { stops, greetings = [], onPinClick, onConte
     const sprite = new Sprite(
       new SpriteMaterial({ map: textTexture(greeting.text, greeting.color || "#ffffff"), transparent: true, depthWrite: false, opacity: 0 })
     );
-    sprite.scale.set(0.32, 0.08, 1);
+    sprite.scale.set(0.42, 0.105, 1);
     sprite.userData = { phase: i / 24, angle: i * 2.39996 };
     greetingLayer.add(sprite);
     return sprite;
@@ -434,6 +439,29 @@ export function createGlobe(canvas, { stops, greetings = [], onPinClick, onConte
     const y = ((1 - discCentre.y) / 2) * size.height;
     const r = Math.hypot(((discEdge.x + 1) / 2) * size.width - x, ((1 - discEdge.y) / 2) * size.height - y);
     canvas.dataset.disc = `${Math.round(x)},${Math.round(y)},${Math.round(r)}`;
+    // How far the visible greetings spread (share of the globe's width) and
+    // how bright the brightest is: data-greetings="span,opacity".
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    let brightest = 0;
+    if (greetingLayer.visible) {
+      for (const sprite of greetingSprites) {
+        const opacity = sprite.material.opacity;
+        if (opacity < 0.2) continue;
+        brightest = Math.max(brightest, opacity);
+        sprite.getWorldPosition(discEdge).project(camera);
+        const px = ((discEdge.x + 1) / 2) * size.width;
+        const py = ((1 - discEdge.y) / 2) * size.height;
+        minX = Math.min(minX, px);
+        maxX = Math.max(maxX, px);
+        minY = Math.min(minY, py);
+        maxY = Math.max(maxY, py);
+      }
+    }
+    const span = r > 0 && maxX > minX ? Math.max(maxX - minX, maxY - minY) / (2 * r) : 0;
+    canvas.dataset.greetings = `${span.toFixed(2)},${brightest.toFixed(2)}`;
   };
 
   // ── Pointer: parallax tilt, drag to turn, click a pin ─────────────────
@@ -541,14 +569,15 @@ export function createGlobe(canvas, { stops, greetings = [], onPinClick, onConte
     greetingSprites.forEach((sprite) => {
       const { phase, angle } = sprite.userData;
       const cycle = (t * 0.12 + phase) % 1;
-      // Kept close to the globe so they never drift over the page's text.
-      const spread = 0.05 + cycle * 0.35;
+      // Rising from Iran and spreading across the whole globe. (The passport
+      // is solid and beside the globe, so they never cover the page's text.)
+      const spread = 0.08 + cycle * 0.95;
       sprite.position
         .copy(iran)
-        .multiplyScalar(1.03 + cycle * 0.3)
+        .multiplyScalar(1.03 + cycle * 0.45)
         .addScaledVector(tangentA, Math.cos(angle) * spread)
         .addScaledVector(tangentB, Math.sin(angle) * spread);
-      sprite.material.opacity = greetingState.strength * Math.sin(cycle * Math.PI) * 0.7;
+      sprite.material.opacity = greetingState.strength * Math.min(1, Math.sin(cycle * Math.PI) * 1.4);
     });
     greetingLayer.visible = greetingState.strength > 0.01;
 

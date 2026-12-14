@@ -5,7 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { pickText, visibleStops } from "@/lib/journey/normalize";
 import { journeyLabels } from "@/lib/journey/labels";
-import ChapterContent from "./ChapterContent";
+import ChapterContent, { hasMoreDetail } from "./ChapterContent";
 import ChapterRail from "./ChapterRail";
 import ChapterCard from "./ChapterCard";
 import JourneyLite from "./JourneyLite";
@@ -53,9 +53,13 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
 
   const goTo = (index) => request(index);
 
+  // A card only opens when it has more to show than the chapter's panel;
+  // otherwise the rail or a pin just travels there.
   const openCard = (index, trigger) => {
-    cardTriggerRef.current = trigger || null;
-    request(index, { openCard: true });
+    const stop = stops[index];
+    const more = Boolean(stop) && hasMoreDetail(stop, extrasFor(index), locale);
+    cardTriggerRef.current = more ? trigger || null : null;
+    request(index, { openCard: more });
   };
 
   const closeCard = () => {
@@ -231,14 +235,16 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
               >
                 <article className="journey-chapter__panel glass-card">
                   <ChapterContent stop={stop} locale={locale} detail="teaser" extras={extrasFor(index)} />
-                  <button
-                    type="button"
-                    className="journey-chapter__more"
-                    onClick={(event) => openCard(index, event.currentTarget)}
-                  >
-                    {labels.more}
-                    <span className="visually-hidden">: {text(stop.title)}</span>
-                  </button>
+                  {hasMoreDetail(stop, extrasFor(index), locale) && (
+                    <button
+                      type="button"
+                      className="journey-chapter__more"
+                      onClick={(event) => openCard(index, event.currentTarget)}
+                    >
+                      {labels.more}
+                      <span className="visually-hidden">: {text(stop.title)}</span>
+                    </button>
+                  )}
                 </article>
               </li>
             ))}

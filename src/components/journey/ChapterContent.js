@@ -5,8 +5,18 @@ import PassportStamps from "./PassportStamps";
 import BoardingPasses from "./BoardingPasses";
 import Postcard from "./Postcard";
 
+// Whether a chapter's card shows anything its short panel doesn't: bullet
+// points, figures, company badges, or the skill stamps on the AI chapter.
+export function hasMoreDetail(stop, extras, locale) {
+  const text = (value) => pickText(value, locale);
+  if (stop.highlights.some((highlight) => text(highlight))) return true;
+  if ((stop.metrics || []).length > 0 || (stop.badges || []).length > 0) return true;
+  return stop.kind === "ai" && Boolean(extras?.journey?.stamps?.some((stamp) => text(stamp.label)));
+}
+
 // The words of one chapter. `detail` decides how much: "teaser" for the
-// scroll panels, "full" for the card and the Lite timeline. `extras` holds
+// scroll panels (the story), "full" for the card and the Lite timeline
+// (the story plus every detail). `extras` holds
 // what some chapters show besides their own text: skills as passport
 // stamps on the AI chapter, CV boarding passes and the postcard at the end.
 export default function ChapterContent({ stop, locale, detail = "full", headingId, extras }) {
@@ -14,7 +24,7 @@ export default function ChapterContent({ stop, locale, detail = "full", headingI
   const full = detail === "full";
   const meta = [text(stop.dates), text(stop.place)].filter(Boolean).join(" · ");
   const highlights = stop.highlights.map(text).filter(Boolean);
-  const shownHighlights = full ? highlights : highlights.slice(0, 3);
+  const shownHighlights = full ? highlights : [];
   const labels = extras?.labels;
   const shortPlace = (value) => text(value).split(" · ")[0];
 

@@ -11,6 +11,26 @@ export default function ChapterCard({ stop, locale, closeLabel, onClose, extras 
     cardRef.current?.focus({ preventScroll: true });
   }, [stop.id]);
 
+  // When the card scrolls, a fade at its bottom says there is more below.
+  useEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    const update = () => {
+      const more = card.scrollHeight - card.clientHeight - card.scrollTop > 4;
+      if (more) card.dataset.moreBelow = "true";
+      else delete card.dataset.moreBelow;
+    };
+    update();
+    card.addEventListener("scroll", update, { passive: true });
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(update);
+    observer?.observe(card);
+    Array.from(card.children).forEach((child) => observer?.observe(child));
+    return () => {
+      card.removeEventListener("scroll", update);
+      observer?.disconnect();
+    };
+  }, [stop.id]);
+
   return (
     <div
       ref={cardRef}

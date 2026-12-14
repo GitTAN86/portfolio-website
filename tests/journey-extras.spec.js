@@ -78,7 +78,7 @@ test("skills appear as passport stamps", async ({ page }) => {
   await page.route(BLOCKED, (route) => route.abort());
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
-  await expect(page.locator('.journey-chapter[data-stop-id="ai"] .passport-stamp')).toHaveCount(8);
+  await expect(page.locator('.journey-chapter[data-stop-id="ai"] .journey-stamp')).toHaveCount(8);
 });
 
 test("postcard opens the feedback dialog", async ({ page }) => {

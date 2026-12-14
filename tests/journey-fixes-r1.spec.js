@@ -45,14 +45,14 @@ test("globe and rail never reach into About in Persian", async ({ page }, testIn
 test("an open card never reaches into About", async ({ page }) => {
   await page.goto("/");
   await waitForStage(page);
-  await openChapter(page, 7);
+  await openChapter(page, 6);
   await expectNoOverlapAtAbout(page);
 });
 
 test("leaving the Journey closes the card", async ({ page }) => {
   await page.goto("/");
   await waitForStage(page);
-  await openChapter(page, 7);
+  await openChapter(page, 6);
   for (let i = 0; i < 80; i++) {
     const done = await page.evaluate(() => document.getElementById("about").getBoundingClientRect().top < innerHeight / 3);
     if (done) break;
