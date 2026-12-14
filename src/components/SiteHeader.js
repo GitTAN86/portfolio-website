@@ -8,22 +8,21 @@ const useActiveSection = (ids) => {
   const idsKey = ids.join(",");
 
   useEffect(() => {
-    const sections = idsKey
-      .split(",")
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-    if (sections.length === 0) return;
+    const ids = idsKey.split(",").filter(Boolean);
+    if (ids.length === 0) return;
 
     // Exactly one section is current: the last one whose top has reached the
     // middle of the screen (About and Skills are markers inside the passport,
     // so they have a top but no height). Re-checked every scroll frame so a
-    // fast trip can't skip it.
+    // fast trip can't skip it. Looked up each time: sections can be
+    // replaced when late content arrives.
     const pick = () => {
       frame = 0;
       const middle = window.innerHeight / 2;
       let current = null;
-      sections.forEach((section) => {
-        if (section.getBoundingClientRect().top <= middle) current = section;
+      ids.forEach((id) => {
+        const section = document.getElementById(id);
+        if (section && section.getBoundingClientRect().top <= middle) current = section;
       });
       if (current) setActiveId(current.id);
     };

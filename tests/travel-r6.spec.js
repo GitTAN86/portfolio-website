@@ -142,6 +142,7 @@ test("Journey layers never reach into Skills", async ({ page }) => {
 // feedback form writes only when sent), so a write connection means the
 // visit counter ran. (Its data follows the handshake, which tests block.)
 test("a visit is still counted", async ({ page }) => {
+  test.skip(!!process.env.PW_DEV_SERVER, "against npm run dev the helper marks the visit as already counted, so real stats stay clean");
   const writes = [];
   page.on("request", (request) => {
     if (/firestore\.googleapis\.com\/google\.firestore\.v1\.Firestore\/Write\//.test(request.url())) writes.push(request.url());

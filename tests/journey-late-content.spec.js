@@ -1,5 +1,5 @@
 import { test, expect } from "@playwright/test";
-import { serveLateCms, waitForScrollEnd, inMiddle } from "./helpers/journey.js";
+import { openNavIfCollapsed, serveLateCms, waitForScrollEnd, inMiddle } from "./helpers/journey.js";
 
 // The real content can arrive a second or two after the page appears (slow
 // networks, and always in `npm run dev`). A trip under way must still finish.
@@ -60,4 +60,32 @@ test("going home, interrupted by the page, still reaches the top", async ({ page
   await interruptScroll(page);
   await expect.poll(() => page.evaluate(() => Math.round(scrollY)), { timeout: 8000 }).toBe(0);
   expect(await activeStop(page)).toBe("intro");
+});
+
+test("a menu link lands on its section even when content arrives mid-scroll", async ({ page }) => {
+  await serveLateCms(page, 400);
+  await page.goto("/");
+  await page.locator("#journey[data-ready]").waitFor({ state: "attached" });
+  await openNavIfCollapsed(page);
+  await page.locator('.site-nav a[href="#about"]').click();
+  await page.waitForTimeout(2500);
+  await waitForScrollEnd(page);
+  const header = await page.evaluate(() => parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--header-height")));
+  await expect
+    .poll(() => page.locator("#about").evaluate((element) => Math.round(element.getBoundingClientRect().top)))
+    .toBeLessThanOrEqual(Math.round(header) + 4);
+  await expect(page.locator('.site-nav a[href="#about"]')).toHaveAttribute("aria-current", "true");
+});
+
+test("interrupting a menu scroll by a mid-way re-measure still lands", async ({ page }) => {
+  await serveLateCms(page, 60000);
+  await page.goto("/");
+  await page.locator("#journey[data-ready]").waitFor({ state: "attached" });
+  await openNavIfCollapsed(page);
+  await page.locator('.site-nav a[href="#projects"]').click();
+  await page.waitForTimeout(300);
+  await interruptScroll(page);
+  await page.waitForTimeout(2500);
+  await waitForScrollEnd(page);
+  await expect.poll(() => page.locator("#projects").evaluate((element) => Math.round(element.getBoundingClientRect().top)), { timeout: 6000 }).toBeLessThanOrEqual(80);
 });
