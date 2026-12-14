@@ -7,21 +7,53 @@ test.beforeEach(async ({ page }) => {
   await blockFirebase(page);
 });
 
-test("greetings are bright and spread across the globe", async ({ page }) => {
-  await page.goto("/");
-  await page.locator('#journey[data-globe="ready"]').waitFor({ timeout: 30000 });
+// Greetings: bright, spread around the globe, and never off it into space.
+const sampleGreetings = async (page) => {
   let span = 0;
   let brightest = 0;
+  let furthest = 0;
   for (let i = 0; i < 14; i++) {
     await page.waitForTimeout(300);
-    const [s, o] = await page.evaluate(() =>
-      (document.querySelector(".journey-globe-slot canvas").dataset.greetings || "0,0").split(",").map(Number)
+    const [s, o, d] = await page.evaluate(() =>
+      (document.querySelector(".journey-globe-slot canvas").dataset.greetings || "0,0,0").split(",").map(Number)
     );
     span = Math.max(span, s);
     brightest = Math.max(brightest, o);
+    furthest = Math.max(furthest, d);
   }
+  return { span, brightest, furthest };
+};
+
+test("greetings are bright and spread around the globe, not into space", async ({ page }) => {
+  await page.goto("/");
+  await page.locator('#journey[data-globe="ready"]').waitFor({ timeout: 30000 });
+  const { span, brightest, furthest } = await sampleGreetings(page);
   expect(brightest, "peak opacity").toBeGreaterThanOrEqual(0.95);
   expect(span, "spread as a share of the globe's width").toBeGreaterThanOrEqual(0.85);
+  // On the globe or its glowing rim (1.05 radii), never out in space.
+  expect(furthest, "furthest word from the centre, in globe radii").toBeLessThanOrEqual(1.05);
+});
+
+test("the start-screen globe sits towards the middle, clear of the rail", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "desktop layout");
+  for (const size of [{ width: 1440, height: 900 }, { width: 1280, height: 800 }, { width: 1920, height: 1080 }]) {
+    await page.setViewportSize(size);
+    await page.goto("/");
+    await page.locator('#journey[data-globe="ready"]').waitFor({ timeout: 30000 });
+    await page.waitForTimeout(2200);
+    const disc = await page.evaluate(() => {
+      const canvas = document.querySelector(".journey-globe-slot canvas");
+      const [x, y, r] = canvas.dataset.disc.split(",").map(Number);
+      const box = canvas.getBoundingClientRect();
+      return { x: box.left + x, r };
+    });
+    const rail = await page.locator(".journey-rail ol").evaluate((element) => element.getBoundingClientRect().left);
+    const passport = await page.locator(".passport").evaluate((element) => element.getBoundingClientRect().right);
+    const label = `${size.width}×${size.height}`;
+    expect(disc.x + disc.r, `${label}: globe ends before the rail`).toBeLessThanOrEqual(rail - 8);
+    expect(disc.x - passport, `${label}: globe beside the passport`).toBeGreaterThan(disc.r * 0.5);
+    expect(disc.x / size.width, `${label}: globe towards the middle`).toBeLessThanOrEqual(0.7);
+  }
 });
 
 const chapterIds = ["chalus", "move", "msc", "singtel", "sap", "ai", "europe"];
