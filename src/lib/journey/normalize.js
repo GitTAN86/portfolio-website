@@ -150,6 +150,9 @@ export function normalizeJourney(raw, defaults = DEFAULT_JOURNEY, languages) {
         nextDestination: localized(passport.nextDestination, passportDefaults.nextDestination, codes),
       },
       stops: normalizeStops(source.stops, defaults.stops, codes),
+      certifications: list(source.certifications, defaults.certifications || [], (item, def) =>
+        isObject(item) ? { name: localized(item.name, def?.name, codes), issuer: localized(item.issuer, def?.issuer, codes) } : null
+      ),
       stamps: list(source.stamps, defaults.stamps, (item, def) =>
         isObject(item) ? { label: localized(item.label, def?.label, codes), icon: text(item.icon, def?.icon) } : null
       ),

@@ -16,6 +16,12 @@ export const DEFAULT_JOURNEY = {
   },
   // The passport data page on the start screen. Empty names are split from
   // the intro title (the full name).
+  // Entry stamps on the Skills passport page.
+  certifications: [
+    { name: en("Generative AI Developer"), issuer: en("SAP") },
+    { name: en("ABAP Cloud"), issuer: en("SAP") },
+    { name: en("Software Engineering · APU & Staffordshire"), issuer: en("MSc") },
+  ],
   passport: {
     surname: en(""),
     givenName: en(""),

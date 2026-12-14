@@ -87,3 +87,59 @@ test("the name uses the page language from whichever field has it", () => {
   expect(passport.surname).toBe("نوش آبادی");
   expect(passportFor(data(), "de").fullName).toBe("Bahman Noushabadi");
 });
+
+// ── Round 6: the passport pages (About) and visas (Skills) ──────────────
+import { recordFor, visasFor, certificationsFor, holderPagesFor, htmlToParagraphs } from "../src/lib/travel/toTravelWorld.js";
+
+test("the travel record is built from the Journey stops", () => {
+  const record = recordFor(data(), "en");
+  expect(record.map((row) => row.place)).toEqual([
+    "Chalus, Iran",
+    "Iran → Kuala Lumpur",
+    "Kuala Lumpur",
+    "Kuala Lumpur",
+    "Kuala Lumpur",
+    "Kuala Lumpur",
+    "Europe",
+  ]);
+  expect(record.map((row) => row.year)).toEqual(["2007", "2011", "2012", "2013", "2017", "2026", null]);
+  expect(record[0].line).toBe("BSc Computer Science, Tabarestan University");
+  expect(record[2].line).toBe("MSc Software Engineering, Asia Pacific University (APU)");
+  expect(record.at(-1)).toMatchObject({ year: null, upcoming: true });
+});
+
+test("hidden stops stay out of the travel record", () => {
+  const journey = normalizeJourney(undefined);
+  journey.stops.find((stop) => stop.id === "move").visible = false;
+  expect(recordFor(data({ journey }), "en")).toHaveLength(6);
+});
+
+test("visas come from the skills list", () => {
+  const visas = visasFor({ skills: [{ title: { en: "Ops" }, description: { en: "KPIs" } }, { title: { en: "" } }] }, "en");
+  expect(visas).toEqual([{ title: "Ops", text: "KPIs" }]);
+});
+
+test("certifications default to the two SAP ones and the MSc, and can be emptied", () => {
+  expect(certificationsFor(data(), "en").map((item) => item.name)).toEqual([
+    "Generative AI Developer",
+    "ABAP Cloud",
+    "Software Engineering · APU & Staffordshire",
+  ]);
+  expect(certificationsFor(data(), "en").map((item) => item.issuer)).toEqual(["SAP", "SAP", "MSc"]);
+  const journey = normalizeJourney({ certifications: [] });
+  expect(certificationsFor(data({ journey }), "en")).toEqual([]);
+});
+
+test("About HTML becomes plain paragraphs; nothing in it can run", () => {
+  expect(htmlToParagraphs("<p>Hello &amp; welcome</p><p>Second<br>line</p>")).toEqual(["Hello & welcome", "Second", "line"]);
+  const hostile = htmlToParagraphs('<p>Hi</p><img src=x onerror="alert(1)"><script>alert(2)</script><p>There</p>');
+  expect(hostile).toEqual(["Hi", "There"]);
+  expect(htmlToParagraphs("Plain text only")).toEqual(["Plain text only"]);
+  expect(htmlToParagraphs(undefined)).toEqual([]);
+});
+
+test("holder pages come from the About slides", () => {
+  const pages = holderPagesFor({ aboutSlides: [{ image: "/a.jpg", title: { en: "Me" }, text: { en: "<p>One</p><p>Two</p>" } }] }, "en");
+  expect(pages).toEqual([{ image: "/a.jpg", title: "Me", paragraphs: ["One", "Two"] }]);
+  expect(holderPagesFor({}, "en")).toEqual([]);
+});

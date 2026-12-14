@@ -71,3 +71,74 @@ export function passportFor(data = {}, locale = "en") {
     code: [codeLine(`P<<${codeText(latinSurname)}<<${codeText(latinGiven)}`), codeLine(codeText(latinJob))],
   };
 }
+
+// ── Passport pages (About) and visas (Skills) ──────────────────────────
+
+const firstPart = (value, locale) => asText(value, locale).split(" · ")[0].trim();
+
+/** The travel record: one row per visible Journey stop after the intro. */
+export function recordFor(data = {}, locale = "en") {
+  const stops = (data.journey?.stops || []).filter((stop) => stop.visible !== false && stop.kind !== "intro");
+  return stops.map((stop) => {
+    const year = asText(stop.dates, "en").match(/\b(19|20)\d{2}\b/)?.[0] || null;
+    const organisation = firstPart(stop.organisation, locale).split(",")[0].trim();
+    return {
+      id: stop.id,
+      year: stop.kind === "next" ? null : year,
+      upcoming: stop.kind === "next",
+      place: firstPart(stop.place, locale),
+      line: [asText(stop.title, locale), organisation].filter(Boolean).join(", "),
+    };
+  });
+}
+
+/** Visas: one per skill with a title. */
+export function visasFor(data = {}, locale = "en") {
+  return (Array.isArray(data.skills) ? data.skills : [])
+    .map((skill) => ({ title: asText(skill?.title, locale), text: asText(skill?.description, locale) }))
+    .filter((visa) => visa.title);
+}
+
+/** Entry stamps: the certifications list from the CMS. */
+export function certificationsFor(data = {}, locale = "en") {
+  return (data.journey?.certifications || [])
+    .map((item) => ({ name: asText(item?.name, locale), issuer: asText(item?.issuer, locale) }))
+    .filter((item) => item.name);
+}
+
+const ENTITIES = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
+const decodeEntities = (text) =>
+  text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (match, code) => {
+    if (code[0] === "#") {
+      const point = code[1].toLowerCase() === "x" ? parseInt(code.slice(2), 16) : parseInt(code.slice(1), 10);
+      return Number.isFinite(point) ? String.fromCodePoint(point) : match;
+    }
+    return ENTITIES[code.toLowerCase()] ?? match;
+  });
+
+/**
+ * The About text is stored as HTML. It is shown as plain paragraphs: every
+ * tag is dropped (scripts and styles with their content), so nothing in the
+ * CMS text can run on the page.
+ */
+export function htmlToParagraphs(html) {
+  if (typeof html !== "string" || !html.trim()) return [];
+  return html
+    .replace(/<(script|style|template|iframe|object)\b[\s\S]*?<\/\1\s*>/gi, "")
+    .replace(/<\s*(br|\/p|\/div|\/li|\/h[1-6])\b[^>]*>/gi, "\n")
+    .replace(/<[^>]*>/g, "")
+    .split("\n")
+    .map((line) => decodeEntities(line).replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
+/** The holder pages: one per About slide (photo, title, paragraphs). */
+export function holderPagesFor(data = {}, locale = "en") {
+  return (Array.isArray(data.aboutSlides) ? data.aboutSlides : [])
+    .map((slide) => ({
+      image: typeof slide?.image === "string" ? slide.image : "",
+      title: asText(slide?.title, locale),
+      paragraphs: htmlToParagraphs(asText(slide?.text, locale)),
+    }))
+    .filter((page) => page.title || page.paragraphs.length);
+}

@@ -36,10 +36,14 @@ test("home page loads without errors or blocked requests", async ({ page }) => {
 
 test("fallback content and images load when the CMS is unreachable", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator(".skill-card")).toHaveCount(4);
+  await expect(page.locator("#skills .visa")).toHaveCount(4);
   await expect(page.locator(".journey-chapter").first()).toBeAttached();
   const brokenImages = await page.evaluate(async () => {
     const images = [...document.images];
+    // Lazy images (further down the page) load only when asked to.
+    images.forEach((image) => {
+      if (image.loading === "lazy") image.loading = "eager";
+    });
     await Promise.all(images.map((image) => image.decode().catch(() => {})));
     return images.filter((image) => image.naturalWidth === 0).map((image) => image.src);
   });
@@ -115,18 +119,4 @@ test("search and sharing metadata is present", async ({ page, request }) => {
 test("admin portal is hidden from search engines", async ({ page }) => {
   await page.goto("/admin/");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
-});
-
-test("about slider moves to the next slide and updates its text", async ({ page }) => {
-  await page.goto("/");
-  const text = page.locator(".about-text-slide");
-  await text.scrollIntoViewIfNeeded();
-  const before = await text.innerText();
-  // Arrows show on wide screens; phones use the slide dots (and swipe).
-  const next = page.getByRole("button", { name: "Next Slide" });
-  if (await next.isVisible()) await next.click();
-  else await page.getByRole("button", { name: "Go to slide 2" }).click();
-  await expect(page.getByRole("button", { name: "Go to slide 2" })).toHaveAttribute("aria-current", "true");
-  await expect(text).not.toHaveText(before);
-  await expect(text).not.toHaveClass(/fade-out/);
 });

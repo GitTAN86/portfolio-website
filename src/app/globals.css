@@ -375,20 +375,6 @@ h4 {
     }
 }
 
-/* About Section & Gallery */
-.about-grid {
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 3rem;
-    align-items: center;
-}
-
-@media (min-width: 992px) {
-    .about-grid {
-        grid-template-columns: 1fr 1fr;
-    }
-}
-
 /* Modern Interactive Gallery */
 .gallery-container {
     display: flex;
@@ -424,46 +410,6 @@ h4 {
 .gallery-item:hover img {
     transform: scale(1.05);
     /* Slight zoom effect when focused */
-}
-
-.about-text p {
-    margin-bottom: 1.5rem;
-    font-size: 1.1rem;
-}
-
-.about-text h4 {
-    color: var(--color-tertiary);
-    margin-top: 2rem;
-    font-size: 1.4rem;
-}
-
-/* Skills Section */
-.skills-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-    gap: 30px;
-}
-
-.skill-card {
-    text-align: center;
-    padding: 2rem;
-}
-
-.skill-icon {
-    font-size: 3rem;
-    color: var(--color-primary);
-    margin-bottom: 1.5rem;
-    text-shadow: 0 0 15px rgba(0, 240, 255, 0.4);
-}
-
-.skill-card h3 {
-    font-size: 1.3rem;
-    margin-bottom: 1rem;
-}
-
-.skill-card p {
-    font-size: 1rem;
-    color: var(--color-text-muted);
 }
 
 /* Footer Section */
@@ -572,24 +518,7 @@ h4 {
         opacity: 0;
     }
 }
-
 /* Smooth Native CSS Scroll Reveal */
-.scroll-section {
-    opacity: 0;
-    transform: scale(0.85) translateY(80px);
-    transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1), opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-    will-change: transform, opacity;
-}
-
-.scroll-section.is-visible {
-    opacity: 1;
-    transform: scale(1) translateY(0);
-}
-
-.scroll-section.is-past {
-    opacity: 0;
-    transform: scale(0.9) translateY(-80px);
-}
 
 /* Floating Feedback Button & Modal */
 .floating-btn {
@@ -734,45 +663,6 @@ h4 {
         padding: 15px !important;
     }
 
-    /* ── Skills section mobile fix ───────────────────────────────
-       Force a 2×2 grid so all 4 cards fit within the 100vh sticky
-       panel. Without this, auto-fit creates 1 column → 4 rows →
-       total height > 100vh → overflow:hidden clips the bottom cards.
-    ── */
-    .skills-grid {
-        grid-template-columns: repeat(2, 1fr);
-        gap: 12px;
-    }
-
-    .skill-card {
-        padding: 1rem 0.75rem;
-    }
-
-    .skill-icon {
-        font-size: 1.8rem;
-        margin-bottom: 0.6rem;
-    }
-
-    .skill-card h3 {
-        font-size: 0.95rem;
-        margin-bottom: 0.4rem;
-    }
-
-    .skill-card p {
-        font-size: 0.78rem;
-        line-height: 1.4;
-    }
-
-    /* Reduce skills section title on mobile so it takes less vertical room */
-    #skills .section-title {
-        font-size: 1.6rem;
-        margin-bottom: 1.2rem !important;
-    }
-
-    /* Reduce sticky panel padding on mobile so cards have more width */
-    .skills-pin {
-        padding: 0 1rem !important;
-    }
 }
 
 /* Admin Link Button */
@@ -790,7 +680,7 @@ h4 {
     display: flex;
     justify-content: center;
     align-items: center;
-    color: rgba(255, 255, 255, 0.3);
+    color: rgba(255, 255, 255, 0.6);
     text-decoration: none;
     z-index: 999;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
@@ -803,20 +693,6 @@ h4 {
     border-color: rgba(255, 255, 255, 0.3);
     transform: translateY(-5px) scale(1.1);
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.4);
-}
-
-/* Make admin button visible on light backgrounds (Themes 1 & 2) */
-body:not(.theme-3, .theme-4) .admin-link-btn {
-    background: rgba(0, 0, 0, 0.05);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    color: rgba(0, 0, 0, 0.4);
-}
-
-body:not(.theme-3, .theme-4) .admin-link-btn:hover {
-    background: rgba(0, 0, 0, 0.15);
-    color: var(--color-primary);
-    border-color: rgba(0, 0, 0, 0.3);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
 }
 
 /* Premium Floating Language Switcher Dropdown */
@@ -849,26 +725,6 @@ body:not(.theme-3, .theme-4) .admin-link-btn:hover {
     color: white;
 }
 
-/* Make language switcher visible on light backgrounds (Themes 1 & 2) */
-body:not(.theme-3, .theme-4) .lang-switcher-select {
-    background: rgba(0, 0, 0, 0.05);
-    border: 1px solid rgba(0, 0, 0, 0.1);
-    color: rgba(0, 0, 0, 0.7);
-    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.05);
-}
-
-body:not(.theme-3, .theme-4) .lang-switcher-select:hover {
-    background: rgba(0, 0, 0, 0.12);
-    color: var(--color-primary);
-    border-color: rgba(0, 0, 0, 0.25);
-    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
-}
-
-body:not(.theme-3, .theme-4) .lang-switcher-select option {
-    background: white;
-    color: #222;
-}
-
 /* Admin Portal Inputs Box Sizing Fix */
 #contentView input,
 #contentView textarea,
@@ -878,236 +734,6 @@ body:not(.theme-3, .theme-4) .lang-switcher-select option {
 .exp-row textarea {
     width: 100%;
     box-sizing: border-box;
-}
-
-/* ── 3D Circular Coverflow Slider ── */
-.coverflow-container {
-    position: relative;
-    width: 100%;
-    height: 480px;
-    /* Bigger on desktop */
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    overflow: visible;
-    perspective: 1200px;
-    transform-style: preserve-3d;
-    user-select: none;
-    -webkit-user-drag: none;
-    transition: height 0.4s ease;
-}
-
-.coverflow-track {
-    position: relative;
-    width: 340px;
-    height: 420px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transform-style: preserve-3d;
-}
-
-.coverflow-slide {
-    position: absolute;
-    width: 320px;
-    height: 400px;
-    border-radius: 24px;
-    overflow: hidden;
-    box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4);
-    transition: transform 0.6s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.6s ease, z-index 0.6s ease;
-    user-select: none;
-    will-change: transform, opacity;
-    background-color: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    opacity: 0;
-    z-index: 0;
-    transform: translate3d(0, 0, -400px) scale(0.6) rotateY(0deg);
-}
-
-.coverflow-slide.active {
-    transform: translate3d(0, 0, 0px) scale(1) rotateY(0deg);
-    opacity: 1;
-    z-index: 10;
-}
-
-.coverflow-slide.left {
-    transform: translate3d(-130px, 0, -150px) scale(0.8) rotateY(35deg);
-    opacity: 0.55;
-    z-index: 5;
-}
-
-.coverflow-slide.right {
-    transform: translate3d(130px, 0, -150px) scale(0.8) rotateY(-35deg);
-    opacity: 0.55;
-    z-index: 5;
-}
-
-.coverflow-slide img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    pointer-events: none;
-    user-select: none;
-}
-
-/* ── Coverflow Navigation Arrows ── */
-.coverflow-nav-btn {
-    position: absolute;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 48px;
-    height: 48px;
-    border-radius: 50%;
-    background: var(--glass-bg);
-    border: 1px solid var(--glass-border);
-    color: var(--color-text);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    z-index: 20;
-    transition: all 0.3s cubic-bezier(0.25, 1, 0.5, 1);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
-}
-
-.coverflow-nav-btn:hover {
-    background: var(--color-primary);
-    color: #fff;
-    border-color: var(--color-primary);
-    transform: translateY(-50%) scale(1.1);
-    box-shadow: 0 6px 16px rgba(66, 133, 244, 0.4);
-}
-
-.coverflow-nav-btn:active {
-    transform: translateY(-50%) scale(0.95);
-}
-
-.coverflow-nav-btn.prev {
-    left: 20px;
-}
-
-.coverflow-nav-btn.next {
-    right: 20px;
-}
-
-@media (hover: none),
-(max-width: 1024px) {
-    .coverflow-nav-btn {
-        display: none !important;
-    }
-}
-
-/* Synced Text Animations */
-.about-text-container {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    min-height: 250px;
-    height: 380px;
-    /* Locked height on desktop */
-    padding: 2.5rem !important;
-    overflow-y: auto;
-}
-
-.about-text-slide {
-    transition: opacity 0.35s cubic-bezier(0.25, 1, 0.5, 1), transform 0.35s cubic-bezier(0.25, 1, 0.5, 1);
-    opacity: 1;
-    transform: translateY(0);
-    will-change: transform, opacity;
-}
-
-.about-text-slide.fade-out {
-    opacity: 0;
-    transform: translateY(12px);
-}
-
-.about-paragraph p {
-    font-size: 1.1rem;
-    line-height: 1.7;
-    color: var(--color-text-muted);
-}
-
-/* ── Tablet Responsive Coverflow & Text Sizes ── */
-@media (max-width: 991px) {
-    .coverflow-container {
-        height: 400px;
-    }
-
-    .coverflow-track {
-        width: 280px;
-        height: 350px;
-    }
-
-    .coverflow-slide {
-        width: 260px;
-        height: 330px;
-        border-radius: 20px;
-    }
-
-    .coverflow-slide.left {
-        transform: translate3d(-90px, 0, -120px) scale(0.8) rotateY(30deg);
-    }
-
-    .coverflow-slide.right {
-        transform: translate3d(90px, 0, -120px) scale(0.8) rotateY(-30deg);
-    }
-
-    .about-text-container {
-        height: auto;
-        /* Allow natural sizing on smaller screens */
-        min-height: 200px;
-        padding: 1.8rem !important;
-    }
-}
-
-/* ── Mobile Responsive Coverflow Sizes ── */
-@media (max-width: 575px) {
-    .coverflow-container {
-        height: 320px;
-    }
-
-    .coverflow-track {
-        width: 220px;
-        height: 280px;
-    }
-
-    .coverflow-slide {
-        width: 200px;
-        height: 260px;
-        border-radius: 16px;
-    }
-
-    .coverflow-slide.left {
-        transform: translate3d(-60px, 0, -100px) scale(0.8) rotateY(25deg);
-        opacity: 0.45;
-    }
-
-    .coverflow-slide.right {
-        transform: translate3d(60px, 0, -100px) scale(0.8) rotateY(-25deg);
-        opacity: 0.45;
-    }
-
-    .about-text-container {
-        padding: 1.2rem !important;
-    }
-}
-
-/* ── Touch Screens & Small Viewports Skills Layout Fix ── */
-@media (max-width: 1024px),
-(pointer: coarse) {
-    #skills {
-        height: auto !important;
-        padding: 5rem 0 !important;
-    }
-
-    .skills-pin {
-        position: relative !important;
-        height: auto !important;
-        justify-content: flex-start !important;
-        padding: 0 1.5rem !important;
-    }
 }
 
 /* ── Modern Premium iOS-style Toggle Switches ── */
@@ -1620,14 +1246,7 @@ html {
         transition-duration: 0.01ms !important;
         scroll-behavior: auto !important;
     }
-
-    /* Sections appear in place instead of scaling and sliding in. */
-    .scroll-section,
-    .scroll-section.is-visible,
-    .scroll-section.is-past {
-        opacity: 1;
-        transform: none;
-    }
+/* Sections appear in place instead of scaling and sliding in. */
 
     .glass-card:hover,
     .cta-btn:hover,
@@ -1640,50 +1259,8 @@ html {
     }
 }
 
-/* About slider dots: a 24px tap target with a small pill drawn inside. */
-.about-dot {
-    position: relative;
-    width: 24px;
-    height: 24px;
-    padding: 0;
-    border: 0;
-    border-radius: 6px;
-    background: transparent;
-    cursor: pointer;
-    transition: width 0.3s ease;
-}
-
-.about-dot::before {
-    content: "";
-    position: absolute;
-    inset: 8px 8px;
-    border-radius: 4px;
-    background: var(--color-text-muted);
-    transition: background-color 0.3s ease;
-}
-
-.about-dot[aria-current="true"] {
-    width: 40px;
-}
-
-.about-dot[aria-current="true"]::before {
-    background: var(--color-primary);
-}
-
-.about-dot:focus-visible {
-    outline: 3px solid var(--color-primary);
-    outline-offset: 2px;
-}
-
 /* ── Journey ───────────────────────────────────────────────── */
-/* A night-sky island of its own: the globe, the chapters over it, and the
-   Lite timeline all share these colours whatever the page theme is. */
-#journey.scroll-section,
-#journey.scroll-section.is-visible,
-#journey.scroll-section.is-past {
-    opacity: 1;
-    transform: none;
-}
+/* The globe, the chapters over it and the Lite timeline share these colours. */
 
 .journey {
     --color-text: #f3f6ff;
@@ -2436,7 +2013,6 @@ html {
         display: none;
     }
 
-
     .journey-rail {
         inset-inline: 0;
         top: calc(var(--header-height) + 0.5rem);
@@ -2886,5 +2462,330 @@ html {
     .boarding-pass:hover,
     .postcard:hover {
         transform: none;
+    }
+}
+
+/* ── Travel world: one night sky for the whole public page ─────── */
+/* (The admin page keeps its own theme; only the page with the Journey
+   uses these colours.) */
+body:has(#journey) {
+    --color-bg: #060b1e;
+    --color-text: #eef2ff;
+    --color-text-muted: #9fb0d6;
+    --glass-bg: rgba(12, 17, 36, 0.74);
+    --glass-border: rgba(124, 178, 255, 0.22);
+    background-color: #060b1e;
+    transition: none;
+}
+
+.travel-section {
+    --paper: #f2ead9;
+    --ink: #1a2340;
+    --ink-soft: #5a6380;
+    --oxblood: #9e2f3c;
+    --teal: #1e7f72;
+    --violet: #5b47b8;
+    --navy: #23407e;
+    position: relative;
+    padding: clamp(4rem, 9vw, 7rem) clamp(1rem, 4vw, 3rem);
+    background: radial-gradient(ellipse 60% 50% at 50% 40%, rgba(61, 123, 255, 0.1), transparent 70%), #060b1e;
+}
+
+/* An open passport: two paper pages meeting at the spine. */
+.spread {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    max-width: 70rem;
+    margin: 0 auto;
+    perspective: 2400px;
+    filter: drop-shadow(0 30px 60px rgba(0, 0, 0, 0.55));
+}
+
+.spread--single {
+    grid-template-columns: 1fr;
+    max-width: 38rem;
+}
+
+.spread__page {
+    position: relative;
+    padding: clamp(1.75rem, 3.5vw, 3rem) clamp(1.5rem, 3.5vw, 3.25rem) 3rem;
+    color: var(--ink);
+    background:
+        repeating-linear-gradient(135deg, rgba(26, 35, 64, 0.03) 0 2px, transparent 2px 9px),
+        var(--paper);
+    transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.6s ease;
+}
+
+/* The spine: a soft shadow where the two pages meet. */
+.spread__page:first-child {
+    border-start-start-radius: 16px;
+    border-end-start-radius: 16px;
+    transform-origin: right center;
+}
+
+.spread__page:last-child {
+    border-start-end-radius: 16px;
+    border-end-end-radius: 16px;
+    transform-origin: left center;
+}
+
+.spread__page:first-child:not(:last-child) {
+    box-shadow: inset -26px 0 30px -24px rgba(26, 35, 64, 0.45);
+}
+
+.spread__page:last-child:not(:first-child) {
+    box-shadow: inset 26px 0 30px -24px rgba(26, 35, 64, 0.45);
+}
+
+[dir="rtl"] .spread__page:first-child { transform-origin: left center; }
+[dir="rtl"] .spread__page:last-child { transform-origin: right center; }
+[dir="rtl"] .spread__page:first-child:not(:last-child) { box-shadow: inset 26px 0 30px -24px rgba(26, 35, 64, 0.45); }
+[dir="rtl"] .spread__page:last-child:not(:first-child) { box-shadow: inset -26px 0 30px -24px rgba(26, 35, 64, 0.45); }
+
+/* The passport opens the first time it comes into view (only when scripts
+   run, so the text is never hidden without them). */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .spread:not([data-open]) .spread__page:first-child:not(:last-child) {
+        transform: rotateY(-55deg);
+        opacity: 0;
+    }
+
+    .spread:not([data-open]) .spread__page:last-child:not(:first-child) {
+        transform: rotateY(55deg);
+        opacity: 0;
+    }
+
+    [dir="rtl"] .spread:not([data-open]) .spread__page:first-child:not(:last-child) { transform: rotateY(55deg); }
+    [dir="rtl"] .spread:not([data-open]) .spread__page:last-child:not(:first-child) { transform: rotateY(-55deg); }
+}
+
+.spread__title {
+    margin: 0;
+    font: 700 clamp(1.8rem, 3vw, 2.3rem) / 1.15 "Playfair Display", serif;
+    color: var(--ink);
+}
+
+.spread__sub {
+    margin: 0.35rem 0 1.5rem;
+    font: 400 0.95rem "Outfit", sans-serif;
+    color: var(--ink-soft);
+}
+
+.spread__number {
+    position: absolute;
+    bottom: 1.1rem;
+    inset-inline-start: clamp(1.5rem, 3.5vw, 3.25rem);
+    font: 500 0.8rem "Fira Code", monospace;
+    color: #8a91aa;
+}
+
+.spread__page:last-child .spread__number {
+    inset-inline-start: auto;
+    inset-inline-end: clamp(1.5rem, 3.5vw, 3.25rem);
+}
+
+[dir="rtl"] .spread__title,
+[dir="rtl"] .holder__name {
+    font-family: "Vazirmatn", "Playfair Display", serif;
+}
+
+/* The holder page */
+.holder__photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: 50% 30%;
+    border-radius: 10px;
+    margin-bottom: 1.1rem;
+}
+
+.holder__name {
+    margin: 0 0 0.5rem;
+    font: 600 1.25rem "Playfair Display", serif;
+    color: var(--ink);
+}
+
+.holder__text p {
+    margin: 0 0 0.8rem;
+    font: 400 1.02rem / 1.7 "Outfit", sans-serif;
+    color: #2a3354;
+    max-width: 62ch;
+}
+
+.holder__turn {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 1rem;
+}
+
+.holder__turn-btn {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1.5px solid var(--ink);
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+}
+
+.holder__turn-btn:hover {
+    background: rgba(26, 35, 64, 0.08);
+}
+
+.holder__turn-btn:focus-visible {
+    outline: 3px solid #3d7bff;
+    outline-offset: 3px;
+}
+
+[dir="rtl"] .holder__turn-btn i {
+    transform: scaleX(-1);
+}
+
+.holder__count {
+    font: 500 0.85rem "Fira Code", monospace;
+    color: var(--ink-soft);
+}
+
+/* The travel record page */
+.record {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.record li {
+    display: grid;
+    grid-template-columns: 5.5rem 1fr;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid rgba(26, 35, 64, 0.12);
+}
+
+.record__year {
+    padding-top: 0.15rem;
+    font: 600 0.9rem "Fira Code", monospace;
+    color: var(--oxblood);
+}
+
+.record__entry {
+    font: 400 0.98rem / 1.45 "Outfit", sans-serif;
+    color: #2a3354;
+}
+
+.record__entry strong {
+    display: block;
+    font: 600 1.05rem "Playfair Display", serif;
+    color: var(--ink);
+}
+
+/* Visa stamps (skills) and round entry stamps (certifications) */
+.ink-0 { color: var(--oxblood); }
+.ink-1 { color: var(--teal); }
+.ink-2 { color: var(--violet); }
+.ink-3 { color: var(--navy); }
+
+.visas,
+.entry-stamps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1.4rem 1.5rem;
+    margin: 0;
+    padding: 0.5rem 0 0;
+    list-style: none;
+}
+
+.visa {
+    position: relative;
+    flex: 1 1 13rem;
+    max-width: 17rem;
+    padding: 0.9rem 1.1rem 1rem;
+    border: 3px solid currentColor;
+    border-radius: 14px;
+    transform: rotate(var(--tilt, 0deg));
+}
+
+.visa::after,
+.entry-stamp::after {
+    content: "";
+    position: absolute;
+    inset: 4px;
+    border: 1px solid currentColor;
+    border-radius: 10px;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.visa h3 {
+    margin: 0 0 0.35rem;
+    font: 700 1.05rem / 1.25 "Space Grotesk", sans-serif;
+    color: inherit;
+}
+
+.visa p {
+    margin: 0;
+    font: 400 0.88rem / 1.45 "Outfit", sans-serif;
+    color: inherit;
+}
+
+.entry-stamp {
+    position: relative;
+    display: grid;
+    place-content: center;
+    gap: 0.25rem;
+    width: 9.5rem;
+    height: 9.5rem;
+    padding: 1.1rem;
+    border: 3px solid currentColor;
+    border-radius: 50%;
+    text-align: center;
+    transform: rotate(var(--tilt, 0deg));
+}
+
+.entry-stamp::after {
+    border-radius: 50%;
+}
+
+.entry-stamp strong {
+    font: 700 1.15rem "Space Grotesk", sans-serif;
+}
+
+.entry-stamp span {
+    font: 500 0.82rem / 1.3 "Outfit", sans-serif;
+}
+
+/* Phones and narrow windows: the pages stack like a booklet. */
+@media (max-width: 767px) {
+    .spread {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+    }
+
+    .spread__page,
+    .spread__page:first-child,
+    .spread__page:last-child {
+        border-radius: 16px;
+        box-shadow: none;
+    }
+
+    [dir="rtl"] .spread__page:first-child:not(:last-child),
+    [dir="rtl"] .spread__page:last-child:not(:first-child) {
+        box-shadow: none;
+    }
+
+    .record li {
+        grid-template-columns: 4.25rem 1fr;
+    }
+
+    .visa {
+        max-width: none;
+    }
+
+    .entry-stamp {
+        width: 8.5rem;
+        height: 8.5rem;
     }
 }

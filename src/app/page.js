@@ -1,12 +1,10 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import ScrollThemeManager from "@/components/ScrollThemeManager";
+import { useState, useEffect } from "react";
 import SiteHeader from "@/components/SiteHeader";
-import ParticleBackground from "@/components/ParticleBackground";
-import About from "@/components/About";
+import VisitTracker from "@/components/VisitTracker";
+import PassportSpread from "@/components/travel/PassportSpread";
+import Visas from "@/components/travel/Visas";
 import Footer from "@/components/Footer";
 import FeedbackModal from "@/components/FeedbackModal";
 import AdminLink from "@/components/AdminLink";
@@ -17,14 +15,6 @@ import { journeyLabels } from "@/lib/journey/labels";
 import { DEFAULT_CMS_DATA } from "@/lib/defaultContent";
 import { DEFAULT_JOURNEY } from "@/lib/journey/defaults";
 import { normalizeJourney } from "@/lib/journey/normalize";
-import { scrollToSection } from "@/lib/scrollToSection";
-
-if (typeof window !== "undefined") {
-  gsap.registerPlugin(ScrollTrigger);
-}
-
-const prefersReducedMotion = () =>
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const HEADER_LABELS = {
   en: { journey: "Journey", about: "About", skills: "Skills", experience: "Experience", contact: "Contact", skip: "Skip to content", openMenu: "Open menu", closeMenu: "Close menu", nav: "Main" },
@@ -105,7 +95,6 @@ const parseAboutSlides = (arr, customLangs = null) => {
 
 export default function Home() {
   const [data, setData] = useState(() => ({ ...DEFAULT_CMS_DATA, journey: normalizeJourney(undefined, DEFAULT_JOURNEY) }));
-  const [isMobile, setIsMobile] = useState(false);
   const [locale, setLocale] = useState("en");
   const { lite, setLite } = useLiteMode();
 
@@ -131,22 +120,6 @@ export default function Home() {
     }
   }, [locale, data.supportedLanguages]);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const checkMobile = () => {
-      const isTouch = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0) || window.matchMedia("(pointer: coarse)").matches;
-      const isSmallScreen = window.matchMedia("(max-width: 1024px)").matches;
-      setIsMobile(isSmallScreen || isTouch);
-    };
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
-  // ── Skills refs ───────────────────────────────────────────────
-  const skillsContainerRef = useRef(null);
-  const skillsPinRef = useRef(null);
-  const skillsTitleRef = useRef(null);
 
   // ── CMS Fetch ────────────────────────────────────────────────
   useEffect(() => {
@@ -225,84 +198,6 @@ export default function Home() {
     load();
   }, []);
 
-  // ── Skills Timeline (step-by-step card reveal) ─────────────
-  useEffect(() => {
-    const container = skillsContainerRef.current;
-    const pin = skillsPinRef.current;
-    const titleEl = skillsTitleRef.current;
-
-    if (!container || !pin || !data.skills?.length) return;
-
-    const cards = Array.from(pin.querySelectorAll(".skill-card"));
-    if (cards.length === 0) return;
-
-    gsap.killTweensOf([titleEl, ...cards]);
-    if (prefersReducedMotion()) {
-      gsap.set([titleEl, ...cards].filter(Boolean), { clearProps: "opacity,transform" });
-      return;
-    }
-    if (titleEl) gsap.set(titleEl, { opacity: 0, y: 30 });
-    gsap.set(cards, { opacity: 0, x: -70, scale: 0.88 });
-
-    if (isMobile) {
-      // Mobile / Touch screens: Stagger-fade in on first scroll
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: container,
-          start: "top 85%",
-          toggleActions: "play none none reverse",
-        },
-      });
-
-      if (titleEl) {
-        tl.to(titleEl, { opacity: 1, y: 0, ease: "power2.out", duration: 0.6 });
-      }
-      tl.to(cards, {
-        opacity: 1,
-        x: 0,
-        scale: 1,
-        ease: "power3.out",
-        stagger: 0.15,
-        duration: 0.8,
-      }, "-=0.4");
-
-      ScrollTrigger.refresh();
-
-      return () => {
-        tl.scrollTrigger?.kill();
-        if (titleEl) gsap.killTweensOf(titleEl);
-        gsap.killTweensOf(cards);
-      };
-    } else {
-      // Desktop: cards finish revealing as the section reaches the top of the
-      // screen, so the menu link to #skills always lands on visible cards.
-      const tl = gsap.timeline({
-        scrollTrigger: {
-          trigger: container,
-          start: "top 85%",
-          end: "top 15%",
-          scrub: 1,
-          invalidateOnRefresh: true,
-        },
-      });
-
-      if (titleEl) {
-        tl.to(titleEl, { opacity: 1, y: 0, ease: "power2.out", duration: 0.6 }, 0);
-      }
-      cards.forEach((card, i) => {
-        tl.to(card, { opacity: 1, x: 0, scale: 1, ease: "power3.out", duration: 1.2 }, 0.3 + i * 0.35);
-      });
-
-      ScrollTrigger.refresh();
-
-      return () => {
-        tl.scrollTrigger?.kill();
-        if (titleEl) gsap.killTweensOf(titleEl);
-        gsap.killTweensOf(cards);
-      };
-    }
-  }, [data.skills, isMobile]);
-
   const headerLabels = HEADER_LABELS[locale] || HEADER_LABELS.en;
   const navItems = [
     "journey",
@@ -314,17 +209,9 @@ export default function Home() {
     .filter(Boolean)
     .map((id) => ({ id, label: id === "projects" ? journeyLabels(locale).projects : headerLabels[id] }));
 
-  const themes = data.themes || {
-    theme1: { bg: "#F9F9FB", text: "#202124", textMuted: "#5f6368", primary: "#4285F4", secondary: "#EA4335", tertiary: "#b100ff" },
-    theme2: { bg: "#D4DFEB", text: "#202124", textMuted: "#5f6368", primary: "#4285F4", secondary: "#EA4335", tertiary: "#b100ff" },
-    theme3: { bg: "#2C3E50", text: "#F9F9FB", textMuted: "#B0BEC5", primary: "#4285F4", secondary: "#EA4335", tertiary: "#b100ff" },
-    theme4: { bg: "#05050A", text: "#ffffff", textMuted: "#a0a0a0", primary: "#4285F4", secondary: "#EA4335", tertiary: "#b100ff" }
-  };
-
   return (
     <>
-      <ScrollThemeManager overrideTheme={data.overrideTheme} />
-      {<ParticleBackground />}
+      <VisitTracker />
 
       <SiteHeader
         name={typeof data.heroName === "object" ? (data.heroName?.[locale] || data.heroName?.en || "") : data.heroName}
@@ -366,124 +253,13 @@ export default function Home() {
         )}
       </SiteHeader>
 
-      {/* Dynamic Theme Colors Injection */}
-      <style>{`
-        body.theme-1 {
-          --color-bg: ${themes.theme1?.bg || "#F9F9FB"};
-          --color-text: ${themes.theme1?.text || "#202124"};
-          --color-text-muted: ${themes.theme1?.textMuted || "#5f6368"};
-          --color-primary: ${themes.theme1?.primary || "#4285F4"};
-          --color-secondary: ${themes.theme1?.secondary || "#EA4335"};
-          --color-tertiary: ${themes.theme1?.tertiary || "#b100ff"};
-        }
-        body.theme-2 {
-          --color-bg: ${themes.theme2?.bg || "#D4DFEB"};
-          --color-text: ${themes.theme2?.text || "#202124"};
-          --color-text-muted: ${themes.theme2?.textMuted || "#5f6368"};
-          --color-primary: ${themes.theme2?.primary || "#4285F4"};
-          --color-secondary: ${themes.theme2?.secondary || "#EA4335"};
-          --color-tertiary: ${themes.theme2?.tertiary || "#b100ff"};
-        }
-        body.theme-3 {
-          --color-bg: ${themes.theme3?.bg || "#2C3E50"};
-          --color-text: ${themes.theme3?.text || "#F9F9FB"};
-          --color-text-muted: ${themes.theme3?.textMuted || "#B0BEC5"};
-          --color-primary: ${themes.theme3?.primary || "#4285F4"};
-          --color-secondary: ${themes.theme3?.secondary || "#EA4335"};
-          --color-tertiary: ${themes.theme3?.tertiary || "#b100ff"};
-        }
-        body.theme-4 {
-          --color-bg: ${themes.theme4?.bg || "#05050A"};
-          --color-text: ${themes.theme4?.text || "#ffffff"};
-          --color-text-muted: ${themes.theme4?.textMuted || "#a0a0a0"};
-          --color-primary: ${themes.theme4?.primary || "#4285F4"};
-          --color-secondary: ${themes.theme4?.secondary || "#EA4335"};
-          --color-tertiary: ${themes.theme4?.tertiary || "#b100ff"};
-        }
-      `}</style>
-
       <span id="main-content" tabIndex={-1} />
 
       <Journey data={data} locale={locale} lite={lite} />
 
-      {/* ── ABOUT ME ── */}
-      {data.sectionVisibility?.about !== false && (
-        <div className="content-wrapper">
-          <About data={data} locale={locale} />
-        </div>
-      )}
+      {data.sectionVisibility?.about !== false && <PassportSpread data={data} locale={locale} />}
 
-      {/* ── SKILLS SECTION (card reveal on scroll) ── */}
-      {data.sectionVisibility?.skills !== false && (
-        <section
-          ref={skillsContainerRef}
-          id="skills"
-          className="scroll-section"
-          style={{
-            position: "relative",
-            width: "100%",
-            minHeight: isMobile ? "auto" : "100vh",
-            padding: isMobile ? "5rem 0" : "0",
-            backgroundColor: "transparent",
-            opacity: 1,
-            transform: "none",
-            transition: "none",
-          }}
-        >
-          <div
-            ref={skillsPinRef}
-            className="skills-pin"
-            style={{
-              position: "relative",
-              width: "100%",
-              minHeight: isMobile ? "auto" : "100vh",
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "center",
-              justifyContent: isMobile ? "flex-start" : "center",
-              padding: isMobile ? "0 1.5rem" : "6rem 2rem",
-            }}
-          >
-            <h2
-              ref={skillsTitleRef}
-              className="section-title"
-              style={{
-                marginBottom: "2.5rem",
-                willChange: "transform, opacity",
-                fontFamily: data?.skillsFontFamily || "inherit"
-              }}
-            >
-              {locale === "fa" ? "شایستگی‌های کلیدی" : locale === "de" ? "Kernkompetenzen" : locale === "ms" ? "Kecekapan Teras" : "Core Competencies"}
-            </h2>
-            {data.sectionVisibility?.skillsGrid !== false && (
-              <div className="skills-grid" style={{ width: "100%", maxWidth: "1200px" }}>
-                {data.skills.map((skill, index) => (
-                  <div
-                    key={index}
-                    className="glass-card skill-card"
-                    style={{
-                      willChange: "transform, opacity",
-                      fontFamily: data?.skillsFontFamily || "inherit",
-                      textAlign: data?.skillsTextAlign || "left"
-                    }}
-                  >
-                    <i className={`${skill.icon || "fa-solid fa-star"} skill-icon`} aria-hidden="true"></i>
-                    <h3 style={{ fontFamily: data?.skillsFontFamily || "inherit" }}>{skill.title?.[locale] || skill.title?.["en"] || ""}</h3>
-                    <p
-                      style={{
-                        fontFamily: data?.skillsFontFamily || "inherit",
-                        textAlign: data?.skillsTextAlign || "left"
-                      }}
-                    >
-                      {skill.description?.[locale] || skill.description?.["en"] || ""}
-                    </p>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </section>
-      )}
+      {data.sectionVisibility?.skills !== false && <Visas data={data} locale={locale} />}
 
       <Projects journey={data.journey} locale={locale} />
 
