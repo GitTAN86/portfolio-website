@@ -1644,7 +1644,9 @@ html {
     font-weight: 700;
 }
 
-/* The rail: numbered stops on the inline-end edge. */
+/* The rail: numbered stops on the inline-end edge. The column of numbers
+   never moves: names appear in a floating label beside it (up to two lines,
+   never cut), so showing one changes no layout. */
 .journey-rail {
     position: absolute;
     inset-inline-end: clamp(0.5rem, 2vw, 1.5rem);
@@ -1662,11 +1664,11 @@ html {
 }
 
 .journey-rail__button {
-    display: flex;
-    flex-direction: row-reverse;
-    align-items: center;
-    gap: 0.6rem;
-    min-height: 40px;
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
     padding: 0;
     border: 0;
     background: transparent;
@@ -1690,20 +1692,45 @@ html {
 }
 
 .journey-rail__label {
-    max-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    opacity: 0;
+    position: absolute;
+    top: 50%;
+    inset-inline-end: calc(100% + 0.35rem);
+    width: max-content;
+    max-width: 14rem;
+    padding: 0.2rem 0.55rem;
+    border-radius: 8px;
+    background: rgba(5, 8, 20, 0.72);
+    color: var(--color-text);
     font-size: 0.85rem;
-    transition: max-width 0.35s ease, opacity 0.35s ease;
+    line-height: 1.3;
+    text-align: end;
+    white-space: normal;
+    overflow-wrap: break-word;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transform: translateY(-50%);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.15s ease;
 }
 
+.journey-rail__label:empty {
+    display: none;
+}
+
+/* One label at a time: the hovered or keyboard-focused stop, else the
+   current one. */
+.journey-rail__button[aria-current="step"] .journey-rail__label,
 .journey-rail__button:hover .journey-rail__label,
-.journey-rail__button:focus-visible .journey-rail__label,
-.journey-rail__button[aria-current="step"] .journey-rail__label {
-    max-width: 16rem;
+.journey-rail__button:focus-visible .journey-rail__label {
     opacity: 1;
-    color: var(--color-text);
+}
+
+.journey-rail ol:hover .journey-rail__button:not(:hover) .journey-rail__label,
+.journey-rail ol:has(:focus-visible) .journey-rail__button:not(:focus-visible) .journey-rail__label {
+    opacity: 0;
 }
 
 .journey-rail__button[aria-current="step"] .journey-rail__dot {
@@ -1715,7 +1742,6 @@ html {
 /* The chapter card: all the details. While it is open the rail shows only
    numbers and the chapter's own teaser panel steps aside. */
 [data-card-open] .journey-rail__label {
-    max-width: 0 !important;
     opacity: 0 !important;
 }
 
@@ -1875,9 +1901,10 @@ html {
         min-height: 48px;
     }
 
+    /* Chapter text starts below the rail strip. */
     .journey--globe .journey-chapter {
         align-items: flex-end;
-        padding: 2rem 1rem 6rem;
+        padding: calc(var(--header-height) + 4.75rem) 1rem 6rem;
     }
 
     /* Rail under the header; card as a bottom sheet (refined in Task 6). */
@@ -1944,17 +1971,28 @@ html {
     .journey-rail ol {
         flex-direction: row;
         justify-content: center;
+        gap: 0;
         width: fit-content;
+        max-width: calc(100% - 4px);
         margin: 0 auto;
-        padding: 4px 6px;
+        padding: 0 2px;
         border-radius: 999px;
         background: rgba(5, 8, 20, 0.8);
         backdrop-filter: blur(8px);
         -webkit-backdrop-filter: blur(8px);
     }
 
+    /* 44px targets; on the narrowest phones they share the width, never
+       below 38px wide. */
+    .journey-rail li {
+        flex: 0 1 auto;
+        width: 44px;
+        min-width: 38px;
+    }
+
     .journey-rail__button {
-        min-height: 36px;
+        width: 100%;
+        height: 44px;
     }
 
     .journey--globe .journey-chapter {
