@@ -81,6 +81,15 @@ The Journey ends where About begins (findings 1.1–1.3). Tests: `tests/journey-
 - [ ] **Step 1: tests:** "About is a passport spread" (`#about .spread` with two pages; holder page shows the first slide's title and text; travel record rows equal the Journey's visible stops after the intro, each with year and place); "more slides become more holder pages" (3 slides → page-turn control changes the holder text; 1 slide → no control); "Skills are visa stamps" (`#skills .visa` count = skills count; each shows title and description); "certifications are entry stamps" (defaults 3; empty list hides the page's stamps heading); "Persian mirrors the spread" (fa: holder page on the right); "the old design is gone" (no `canvas` from particles, no `[data-theme]` switching on `html`, no `.about-slider`, no `.skills-timeline`; `html` background = night); "no layer overlap" (Round 1's `overlapWith` = 0 for `#about` and `#skills`).
 - [ ] **Step 2: FAIL. Step 3: implement** per mockups 2 and 3; the passport opens once (rotateY from closed, 0.6 s) the first time About enters view, none with reduced motion. **Step 4: PASS, commit, push, report.**
 
+### Task 6b (Round 6b): Modern direction and the pinned passport — owner-approved addendum
+
+**Files:** Create `src/components/travel/PinnedPassport.js` (pinned book, scroll-linked leaves), `src/lib/travel/usePointerSheen.js`; modify `Passport.js`, `PassportSpread.js`, `Visas.js`, `page.js`, `SiteHeader.js`, `globals.css`. Test `tests/travel-r6b.spec.js`; update `tests/travel-r6.spec.js`.
+
+**Interfaces:** Produces `#passport[data-spread]` (current spread or page index), anchors `#about` and `#skills` covering their scroll ranges, `--sheen-x/--sheen-y` on `.passport`.
+
+- [ ] **Step 1: tests:** "scrolling turns the passport pages, both ways" (desktop: enter → spread 0; one screen on → spread 1; back → 0); "the passport stays pinned while turning, then the page carries on" (book rect stable during the range; Projects follows); "menu links land on their spread" (About → 0, Skills → 1); "phones turn four single pages"; "reduced motion stacks the spreads without pinning"; "the sheen follows the pointer, not with reduced motion"; "modern look: data page is dark polycarbonate, no serif values"; existing r6 content tests keep passing against the new structure.
+- [ ] **Step 2: FAIL. Step 3: implement** per the addendum and modern mockups. **Step 4: PASS, suite green, dev-server run. Step 5: commit, push, report.**
+
 ### Task 7 (Round 7): Projects as the departures board, Contact as the gate — removes old Projects styles, Footer and the floating Feedback button
 
 **Files:** Create `src/components/travel/DeparturesBoard.js`, `src/components/travel/Gate.js`, `src/components/travel/Postcard.js` (inline form using the existing EmailJS send from `FeedbackModal.js`, extracted to `src/lib/sendFeedback.js`); modify `page.js`, `AdminLink.js` (moves into the gate footer line); delete `Footer.js`, `Projects.js` and their CSS; the floating Feedback button is removed (the dialog stays, opened by the Journey's last-stop postcard). Test `tests/travel-r7.spec.js`.

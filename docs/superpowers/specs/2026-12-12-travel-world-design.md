@@ -102,3 +102,23 @@ Round by round, as before: tests first, lint, build, full suite, push the branch
 ## Left to the builder
 
 Component and file layout, exact spacing, animation timings and test helpers, as long as the rules above hold.
+
+## Addendum (14 Dec 2026): modern direction and the pinned passport — approved by the owner
+
+Mockups: `assets/travel-world/modern-1-start.jpg`, `modern-2-about.jpg`, `modern-3-skills.jpg`.
+
+**Look: "modern travel tech", not vintage.** The passport idea stays, drawn as a modern biometric passport:
+- Start screen: a dark polycarbonate data page with fine guilloche lines, a holographic sheen that follows the pointer (and drifts slowly with scroll on touch screens), a gold chip, a faint ghost copy of the photo, gold buttons, Space Grotesk for values (no classic serif), small tracked labels like a real data page.
+- Passport pages: light, faintly iridescent polycarbonate with guilloche; the travel record is a glowing route line (blue → violet → gold) ending at the next destination; visas are modern stickers with a holographic strip; certifications are seals with a gradient ring.
+- Header: the menu in a glass bar, the current section as a gold pill. A subtle star field behind the whole page.
+- Reduced motion: no moving sheen; everything else the same.
+
+**The pinned passport (About + Skills as one book).** When the visitor reaches About, the open passport stays in the middle of the screen while they scroll, and scrolling turns its pages; it is never scroll-jacked:
+- Wide screens: two spreads, holder | travel record, then visas | entry stamps. One screen of scrolling turns one leaf, scroll-linked both ways.
+- Phones: the same four pages one at a time.
+- After the last page the page carries on to Projects; the visitor can always scroll straight past.
+- The About and Skills menu links land on their spread; the holder's page-turn buttons still work for several About slides.
+- Reduced motion, or no scripts: the spreads simply stack in the page, nothing pinned or flipped.
+- Persian: the leaf turns the other way.
+
+**Generated images (next step, Gemini Nano Banana Pro via the owner's API credit):** holographic passport cover for the opening, glass-and-gold globe emblem, night airport terminal (Projects), gate window with a plane (Contact), star field, social share image. Text and the live globe stay in code. Prompts: `docs/design/gemini-prompt-pack.md`.
