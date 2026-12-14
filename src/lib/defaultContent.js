@@ -52,7 +52,7 @@ export const DEFAULT_CMS_DATA = {
     {
       "flag": "🌐",
       "code": "es",
-      "name": "Espanol",
+      "name": "Español",
       "dir": "ltr"
     }
   ],

@@ -92,6 +92,9 @@ const parseAboutSlides = (arr, customLangs = null) => {
   }));
 };
 
+// Each language's own name, spelled correctly whatever the CMS list says.
+const NATIVE_NAMES = { en: "English", fa: "فارسی", de: "Deutsch", ms: "Melayu", es: "Español" };
+
 export default function Home() {
   const [data, setData] = useState(() => ({ ...DEFAULT_CMS_DATA, journey: normalizeJourney(undefined, DEFAULT_JOURNEY) }));
   const [locale, setLocale] = useState("en");
@@ -243,7 +246,7 @@ export default function Home() {
             if (l.code === "en" || !data.enabledLanguages || data.enabledLanguages.includes(l.code)) {
               return (
                 <option key={l.code} value={l.code} style={{ background: '#1a1a2e', color: 'white' }}>
-                  {l.flag}  {l.name}
+                  {l.flag}  {NATIVE_NAMES[l.code] || l.name}
                 </option>
               );
             }
@@ -253,9 +256,8 @@ export default function Home() {
         )}
       </SiteHeader>
 
-      <span id="main-content" tabIndex={-1} />
-
       <main>
+        <span id="main-content" tabIndex={-1} />
         <Journey data={data} locale={locale} lite={lite} />
         <PinnedPassport data={data} locale={locale} />
         <DeparturesBoard data={data} locale={locale} />

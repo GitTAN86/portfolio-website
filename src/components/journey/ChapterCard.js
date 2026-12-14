@@ -6,7 +6,7 @@ const CLOSE_DRAG = 80;
 // All the details of the active chapter, opened from the rail (or a globe
 // pin). Takes focus when it opens; Escape or the close button hands focus
 // back to whatever opened it (handled by Journey).
-export default function ChapterCard({ stop, locale, closeLabel, onClose, extras }) {
+export default function ChapterCard({ stop, locale, closeLabel, onClose, onTabOut, extras }) {
   const cardRef = useRef(null);
 
   useEffect(() => {
@@ -60,9 +60,29 @@ export default function ChapterCard({ stop, locale, closeLabel, onClose, extras 
     handle.addEventListener("pointercancel", end);
   };
 
+  // Tab past the last control (or Shift+Tab before the first) leaves the
+  // card for the rail instead of jumping through the page.
+  const onKeyDown = (event) => {
+    if (event.key !== "Tab" || !onTabOut) return;
+    const focusable = Array.from(cardRef.current?.querySelectorAll("a[href], button:not([disabled]), [tabindex='0']") || []);
+    if (focusable.length === 0) return;
+    const first = focusable[0];
+    const last = focusable[focusable.length - 1];
+    const current = document.activeElement;
+    if (!event.shiftKey && (current === last || current === cardRef.current)) {
+      if (current === cardRef.current) return; // into the card first
+      event.preventDefault();
+      onTabOut(true);
+    } else if (event.shiftKey && (current === first || current === cardRef.current)) {
+      event.preventDefault();
+      onTabOut(false);
+    }
+  };
+
   return (
     <div
       ref={cardRef}
+      onKeyDown={onKeyDown}
       className="journey-card glass-card"
       role="region"
       aria-labelledby="journey-card-title"

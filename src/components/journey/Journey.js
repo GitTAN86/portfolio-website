@@ -72,7 +72,13 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
   const onKeyDown = (event) => {
     if (lite || !showStory) return;
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.target.closest("input, select, textarea")) return;
+    const target = event.target instanceof Element ? event.target : document.body;
+    if (target.closest("input, select, textarea, [contenteditable], dialog")) return;
+    if (document.querySelector("dialog[open]")) return;
+    // Inside the Journey, or anywhere on the page while it is on screen and
+    // focus is not on another part of the page.
+    const inside = sectionRef.current?.contains(target);
+    if (!inside && !(inJourney && (target === document.body || target === document.documentElement))) return;
 
     if (event.key === "Escape") {
       if (cardOpen) {
@@ -150,6 +156,26 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
     };
   }, []);
 
+  // Keys work whenever the Journey is on screen, not only once focus is in it.
+  const keyHandler = useRef(onKeyDown);
+  useEffect(() => {
+    keyHandler.current = onKeyDown;
+  });
+  useEffect(() => {
+    const listener = (event) => keyHandler.current(event);
+    window.addEventListener("keydown", listener);
+    return () => window.removeEventListener("keydown", listener);
+  }, []);
+
+  // Tab past the card's last control goes on to the next stop on the rail;
+  // Shift+Tab before its first goes back to the current one. Both are on
+  // screen, so the page never jumps.
+  const onCardTabOut = (forward) => {
+    const buttons = railButtons();
+    const next = forward ? Math.min(activeIndex + 1, buttons.length - 1) : activeIndex;
+    buttons[next]?.focus({ preventScroll: true });
+  };
+
   const name = text(journey?.intro?.title) || text(data.heroName);
   const extrasFor = (index) => ({ journey, cvUrl: data.cvUrl, name, labels, from: stops[index - 1] });
 
@@ -167,7 +193,6 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
       data-globe={!lite && globeReady ? "ready" : undefined}
       data-globe-state={!lite && globeReady ? (globeRunning ? "running" : "paused") : undefined}
       data-globe-stop={!lite && globeReady ? globeStop ?? undefined : undefined}
-      onKeyDown={onKeyDown}
     >
       {!lite && showStory && (
         <>
@@ -199,6 +224,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
             />
             {cardOpen && activeStop && (
               <ChapterCard
+                onTabOut={onCardTabOut}
                 stop={activeStop}
                 locale={locale}
                 closeLabel={labels.close}
