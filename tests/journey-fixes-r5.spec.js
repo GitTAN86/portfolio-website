@@ -166,3 +166,19 @@ test("4.7 every rail button has a fixed name", async ({ page }) => {
   expect(names[0]).toBeTruthy();
   names.slice(1).forEach((name, i) => expect(name).toMatch(new RegExp(`^Chapter ${i + 1}: .+`)));
 });
+
+test("4.3 hovering a stop shows its name even while another has keyboard focus", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "desktop", "labels show on the vertical rail");
+  await blockFirebase(page);
+  await page.goto("/");
+  await waitForStage(page);
+  await rail(page).nth(4).focus();
+  await page.keyboard.press("Tab");
+  await page.keyboard.press("Shift+Tab");
+  await rail(page).nth(2).hover();
+  await page.waitForTimeout(400);
+  const shown = await rail(page).locator(".journey-rail__label").evaluateAll((labels) =>
+    labels.map((label, i) => [i, parseFloat(getComputedStyle(label).opacity)]).filter(([, o]) => o > 0.5).map(([i]) => i)
+  );
+  expect(shown).toEqual([2]);
+});

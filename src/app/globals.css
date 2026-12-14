@@ -1669,6 +1669,7 @@ html {
     place-items: center;
     width: 44px;
     height: 44px;
+    border-radius: 50%;
     padding: 0;
     border: 0;
     background: transparent;
@@ -1731,6 +1732,12 @@ html {
 .journey-rail ol:hover .journey-rail__button:not(:hover) .journey-rail__label,
 .journey-rail ol:has(:focus-visible) .journey-rail__button:not(:focus-visible) .journey-rail__label {
     opacity: 0;
+}
+
+/* The pointer wins: a hovered stop shows its name even while another has
+   keyboard focus. */
+.journey-rail ol:hover .journey-rail__button.journey-rail__button:hover .journey-rail__label {
+    opacity: 1;
 }
 
 .journey-rail__button[aria-current="step"] .journey-rail__dot {
