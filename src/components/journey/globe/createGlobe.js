@@ -584,7 +584,7 @@ export function createGlobe(canvas, { stops, greetings = [], onPinClick, onConte
       // Spreading out from Iran across the globe's surface, rising only a
       // little as they fade, so they stay on the globe and never drift off
       // into space.
-      const spread = 0.08 + cycle * 1.3;
+      const spread = 0.08 + cycle * 1.5;
       sprite.position
         .copy(iran)
         .addScaledVector(tangentA, Math.cos(angle) * spread)
