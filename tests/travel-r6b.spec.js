@@ -67,11 +67,13 @@ test("menu links land on their passport pages", async ({ page }) => {
   await expect(page.locator('.site-nav a[href="#skills"]')).toHaveAttribute("aria-current", "true");
 });
 
-test("wide screens turn two spreads, phones four single pages", async ({ page }, testInfo) => {
+test("wide screens turn spreads of two pages, phones single pages", async ({ page }, testInfo) => {
   await page.goto("/");
   await waitForStage(page);
-  const units = await page.locator("#passport").getAttribute("data-units");
-  expect(units).toBe(testInfo.project.name === "mobile" ? "4" : "2");
+  await page.locator("#passport[data-paginated]").waitFor({ state: "attached" });
+  const pages = await page.locator("#passport .passport-book__book .passport-page").count();
+  const units = Number(await page.locator("#passport").getAttribute("data-units"));
+  expect(units).toBe(testInfo.project.name === "mobile" ? pages : Math.ceil(pages / 2));
 });
 
 test("reduced motion stacks the pages without pinning or turning", async ({ page }) => {
@@ -79,9 +81,10 @@ test("reduced motion stacks the pages without pinning or turning", async ({ page
   await page.goto("/");
   await page.locator("#passport").waitFor();
   await expect(page.locator("#passport")).not.toHaveAttribute("data-pinned", /.*/);
-  const pages = page.locator("#passport .passport-page");
-  await expect(pages).toHaveCount(4);
-  for (let i = 0; i < 4; i++) {
+  const pages = page.locator("#passport .passport-book__book .passport-page");
+  const count = await pages.count();
+  expect(count).toBeGreaterThanOrEqual(4);
+  for (let i = 0; i < count; i++) {
     const turned = await pages.nth(i).evaluate((element) => getComputedStyle(element).transform);
     expect(["none", "matrix(1, 0, 0, 1, 0, 0)"], `page ${i}`).toContain(turned);
     await expect(pages.nth(i)).toBeVisible();
@@ -119,13 +122,3 @@ test("modern look: a dark biometric data page with chip and ghost photo", async 
   expect(font).toMatch(/Space Grotesk/);
 });
 
-test("keyboard focus turns to the page it lands on", async ({ page }) => {
-  await page.goto("/");
-  await waitForStage(page);
-  await scrollToTurn(page, 0);
-  const unitOf = await page.locator("#passport").evaluate((element) => Number(element.dataset.skillsUnit));
-  await page.locator('#passport [data-page="visas"] .passport-page').focus();
-  await waitForScrollEnd(page);
-  await nextFrames(page, 4);
-  expect(await spread(page)).toBe(unitOf);
-});

@@ -2572,12 +2572,16 @@ body:has(#journey) {
 /* Without scripts, or with reduced motion, the pages simply follow one
    another. With scripts the book is pinned and the scroll turns its leaves
    (PinnedPassport sets data-pinned, data-mode, --units and each --t). */
-.passport-book {
+.passport-book,
+.passport-book__measure {
     --page-ink: #13203f;
     --page-ink-soft: #45507a;
     --page-muted: #6a76a0;
     --atlas: #4d8bff;
     --gold: #e7c27d;
+}
+
+.passport-book {
     position: relative;
     padding: clamp(4rem, 9vw, 7rem) clamp(1rem, 4vw, 3rem);
     background: radial-gradient(ellipse 60% 50% at 50% 45%, rgba(61, 123, 255, 0.12), transparent 70%);
@@ -2700,7 +2704,7 @@ body:has(#journey) {
     position: relative;
     box-sizing: border-box;
     min-height: 100%;
-    padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.4rem, 3.5vw, 3rem) 3.25rem;
+    padding: clamp(1.75rem, 3.5vw, 2.75rem) clamp(1.4rem, 3.5vw, 3rem) 2.6rem;
     border-radius: 22px;
     color: var(--page-ink);
     background:
@@ -2711,10 +2715,11 @@ body:has(#journey) {
     overflow: hidden;
 }
 
+/* The hologram stays inside the page so it never counts as content height. */
 .passport-page::after {
     content: "";
     position: absolute;
-    inset: -30%;
+    inset: 0;
     pointer-events: none;
     mix-blend-mode: multiply;
     opacity: 0.14;
@@ -2727,10 +2732,28 @@ body:has(#journey) {
     z-index: 1;
 }
 
+/* A pinned page never scrolls: PinnedPassport moves what does not fit to
+   the next page. */
 .passport-book[data-pinned] .passport-page {
     height: 100%;
-    overflow-y: auto;
-    scrollbar-width: thin;
+    overflow: hidden;
+}
+
+/* The hidden copy PinnedPassport measures, one page per section at the
+   width of a real page and its natural height. */
+.passport-book__measure {
+    position: absolute;
+    top: 0;
+    inset-inline-start: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+}
+
+.passport-book__measure .passport-page {
+    height: auto;
+    min-height: 0;
 }
 
 /* The spine: the two halves of a spread meet in a soft shadow. */
@@ -2775,7 +2798,7 @@ body:has(#journey) {
 
 .passport-page__number {
     position: absolute;
-    bottom: 1.1rem;
+    bottom: 0.9rem;
     inset-inline-end: clamp(1.4rem, 3.5vw, 3rem);
     font: 500 0.78rem "Fira Code", monospace;
     color: #8a94b8;
@@ -2813,44 +2836,6 @@ body:has(#journey) {
     font: 400 1rem / 1.7 "Outfit", sans-serif;
     color: #2a3658;
     max-width: 62ch;
-}
-
-.holder__turn {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-    margin-top: 1rem;
-}
-
-.holder__turn-btn {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    border: 1px solid rgba(19, 32, 63, 0.35);
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.6);
-    color: var(--page-ink);
-    cursor: pointer;
-    transition: background-color 0.2s ease;
-}
-
-.holder__turn-btn:hover {
-    background: #fff;
-}
-
-.holder__turn-btn:focus-visible {
-    outline: 3px solid var(--atlas);
-    outline-offset: 3px;
-}
-
-[dir="rtl"] .holder__turn-btn i {
-    transform: scaleX(-1);
-}
-
-.holder__count {
-    font: 500 0.85rem "Fira Code", monospace;
-    color: var(--page-ink-soft);
 }
 
 /* The travel record: a glowing route line. */
@@ -2935,6 +2920,7 @@ body:has(#journey) {
     overflow: hidden;
     background: rgba(255, 255, 255, 0.78);
     box-shadow: 0 8px 24px rgba(30, 50, 120, 0.12), inset 0 0 0 1px rgba(77, 139, 255, 0.2);
+    transform: rotate(var(--tilt, 0deg));
 }
 
 .visa::before {
@@ -2959,51 +2945,116 @@ body:has(#journey) {
     color: var(--page-ink-soft);
 }
 
-/* Entry stamps (certifications): seals with a gradient ring. */
+/* Entry stamps (certifications): rubber-stamp ink, pressed by hand. Each
+   has its own shape, ink, tilt and nudge (set by PassportPages), the ink is
+   uneven, and neighbours may overlap a little. */
 .entry-stamps {
     display: flex;
     flex-wrap: wrap;
-    gap: 1.4rem;
+    align-items: flex-start;
+    gap: 0.4rem 0;
     margin: 0;
-    padding: 0.25rem 0 0;
+    padding: 0.5rem 0.25rem 0;
     list-style: none;
 }
 
 .entry-stamp {
     position: relative;
-    display: grid;
-    place-content: center;
-    gap: 0.25rem;
-    width: 9.5rem;
-    height: 9.5rem;
-    padding: 1rem;
-    border-radius: 50%;
-    text-align: center;
-    background: radial-gradient(circle, rgba(255, 255, 255, 0.92), rgba(235, 240, 255, 0.6));
-    box-shadow: 0 10px 30px rgba(30, 50, 120, 0.15);
+    margin-inline-end: -0.35rem;
+    margin-block-end: -0.7rem;
+    color: #b3262e;
 }
 
-.entry-stamp::before {
+.entry-stamp--blue { color: #1f4fa3; }
+.entry-stamp--violet { color: #6a2c91; }
+.entry-stamp--green { color: #1d6b4f; }
+.entry-stamp--black { color: #2b2d42; }
+
+.entry-stamp__ink {
+    position: relative;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 0.15rem;
+    padding: 0.8rem 1rem;
+    border: 3px solid currentColor;
+    text-align: center;
+    text-transform: uppercase;
+    opacity: 0.86;
+    mix-blend-mode: multiply;
+    transform: translate(var(--dx, 0), var(--dy, 0)) rotate(var(--tilt, 0deg));
+    /* Uneven ink: a speckled mask, as from a worn rubber stamp. */
+    -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.9'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+    mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' seed='4'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 1.9'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* The inner line of a double-ruled stamp. */
+.entry-stamp__ink::after {
     content: "";
     position: absolute;
-    inset: 0;
-    padding: 3px;
-    border-radius: 50%;
-    background: conic-gradient(var(--atlas), #c56bff, #e7a54b, var(--atlas));
-    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-    -webkit-mask-composite: xor;
-    mask-composite: exclude;
+    inset: 4px;
+    border: 1px solid currentColor;
+    border-radius: inherit;
     pointer-events: none;
 }
 
+.entry-stamp__icon {
+    font-size: 0.95rem;
+}
+
 .entry-stamp strong {
-    font: 700 1.1rem "Space Grotesk", sans-serif;
-    color: var(--page-ink);
+    font: 700 1.05rem / 1.1 "Space Grotesk", sans-serif;
+    letter-spacing: 0.06em;
+    color: inherit;
 }
 
 .entry-stamp span {
-    font: 500 0.8rem / 1.3 "Outfit", sans-serif;
-    color: var(--page-ink-soft);
+    max-width: 8.5rem;
+    font: 600 0.68rem / 1.25 "Space Grotesk", sans-serif;
+    letter-spacing: 0.05em;
+    color: inherit;
+}
+
+.entry-stamp__rule {
+    width: 70%;
+    height: 0;
+    margin-top: 0.15rem;
+    border-top: 2px dotted currentColor;
+}
+
+.entry-stamp[data-shape="circle"] .entry-stamp__ink {
+    width: 8.75rem;
+    height: 8.75rem;
+    border-radius: 50%;
+}
+
+.entry-stamp[data-shape="oval"] .entry-stamp__ink {
+    width: 10.5rem;
+    height: 7rem;
+    border-radius: 50%;
+}
+
+.entry-stamp[data-shape="rect"] .entry-stamp__ink {
+    min-width: 9.5rem;
+    min-height: 6rem;
+    border-radius: 6px;
+    border-width: 2.5px;
+}
+
+.entry-stamp[data-shape="badge"] .entry-stamp__ink {
+    min-width: 8.5rem;
+    min-height: 7.5rem;
+    border-radius: 2.2rem 2.2rem 0.6rem 0.6rem;
+    border-style: double;
+    border-width: 5px;
+}
+
+.entry-stamp[data-shape="badge"] .entry-stamp__ink::after {
+    display: none;
+}
+
+[dir="rtl"] .entry-stamp__ink {
+    text-transform: none;
 }
 
 @media (max-width: 767px) {
@@ -3020,15 +3071,15 @@ body:has(#journey) {
         height: calc(100svh - var(--header-height, 4.5rem) - 1.75rem);
     }
 
-    .entry-stamp {
-        width: 8.25rem;
-        height: 8.25rem;
+    .entry-stamp[data-shape="circle"] .entry-stamp__ink {
+        width: 8rem;
+        height: 8rem;
     }
-}
 
-.passport-page:focus-visible {
-    outline: 3px solid var(--atlas);
-    outline-offset: -3px;
+    .entry-stamp[data-shape="oval"] .entry-stamp__ink {
+        width: 9.5rem;
+        height: 6.5rem;
+    }
 }
 
 /* Phones: the ghost image would sit behind the buttons. */

@@ -29,29 +29,13 @@ test("About is an open passport: the holder and the travel record", async ({ pag
   await page.goto("/");
   await waitForStage(page);
   const spread = page.locator("#passport");
-  await expect(spread.locator(".passport-page")).toHaveCount(4);
-  await expect(spread.locator(".holder")).toContainText("Originally from Iran");
+  await expect(spread.locator(".holder").first()).toContainText("Originally from Iran");
   const rows = spread.locator(".record li");
   await expect(rows).toHaveCount(7);
   await expect(rows.first()).toContainText("2007");
   await expect(rows.first()).toContainText("Chalus, Iran");
   await expect(rows.last()).toContainText("Europe");
   await expect(rows.last()).toContainText("Next");
-});
-
-test("several About slides become pages you can turn", async ({ page }) => {
-  await blockFirebase(page);
-  await page.goto("/");
-  await waitForStage(page);
-  const about = page.locator("#passport");
-  const count = about.locator(".holder__count");
-  await expect(count).toHaveText(/^1 \/ \d+$/);
-  const before = await about.locator(".holder__text").innerText();
-  await about.getByRole("button", { name: /next page/i }).click();
-  await expect(count).toHaveText(/^2 \/ \d+$/);
-  await expect(about.locator(".holder__text")).not.toHaveText(before);
-  await about.getByRole("button", { name: /previous page/i }).click();
-  await expect(count).toHaveText(/^1 \/ \d+$/);
 });
 
 test("one About slide: no page-turn buttons", async ({ page }) => {
