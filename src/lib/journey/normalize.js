@@ -15,6 +15,19 @@ export function pickText(value, locale) {
   return typeof value.en === "string" ? value.en : "";
 }
 
+/**
+ * Like pickText, but also says which language the text is in: the page
+ * language, or "en" when English stands in for a missing translation (so it
+ * can be marked lang="en" dir="ltr" on a Persian page).
+ */
+export function pickTextWithLang(value, locale) {
+  if (typeof value === "string") return { text: value, lang: locale };
+  if (!isObject(value)) return { text: "", lang: locale };
+  const own = value[locale];
+  if (typeof own === "string" && own.trim()) return { text: own, lang: locale };
+  return { text: typeof value.en === "string" ? value.en : "", lang: "en" };
+}
+
 function languageCodes(languages) {
   const codes = Array.isArray(languages)
     ? languages.map((lang) => (typeof lang === "string" ? lang : lang?.code)).filter((code) => typeof code === "string" && code)

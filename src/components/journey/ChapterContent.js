@@ -1,4 +1,4 @@
-import { pickText } from "@/lib/journey/normalize";
+import { pickText, pickTextWithLang } from "@/lib/journey/normalize";
 import MetricChips from "./MetricChips";
 import CompanyBadges from "./CompanyBadges";
 import PassportStamps from "./PassportStamps";
@@ -23,7 +23,16 @@ export default function ChapterContent({ stop, locale, detail = "full", headingI
   const text = (value) => pickText(value, locale);
   const full = detail === "full";
   const meta = [text(stop.dates), text(stop.place)].filter(Boolean).join(" · ");
-  const highlights = stop.highlights.map(text).filter(Boolean);
+  // Text with its language: English standing in for a missing translation
+  // is marked as English, so it reads left to right on a Persian page.
+  const withLang = (value) => {
+    const { text: words, lang } = pickTextWithLang(value, locale);
+    return { words, props: lang !== locale ? { lang, dir: lang === "fa" ? "rtl" : "ltr" } : {} };
+  };
+  const title = withLang(stop.title);
+  const organisation = withLang(stop.organisation);
+  const summary = withLang(stop.summary);
+  const highlights = stop.highlights.map(withLang).filter((item) => item.words);
   const shownHighlights = full ? highlights : [];
   const labels = extras?.labels;
   const shortPlace = (value) => text(value).split(" · ")[0];
@@ -31,13 +40,25 @@ export default function ChapterContent({ stop, locale, detail = "full", headingI
   return (
     <>
       {meta && <p className="journey-chapter__meta">{meta}</p>}
-      <h2 id={headingId} className="journey-chapter__title">{text(stop.title)}</h2>
-      {text(stop.organisation) && <p className="journey-chapter__org">{text(stop.organisation)}</p>}
-      {text(stop.summary) && <p className="journey-chapter__summary">{text(stop.summary)}</p>}
+      <h2 id={headingId} className="journey-chapter__title" {...title.props}>
+        {title.words}
+      </h2>
+      {organisation.words && (
+        <p className="journey-chapter__org" {...organisation.props}>
+          {organisation.words}
+        </p>
+      )}
+      {summary.words && (
+        <p className="journey-chapter__summary" {...summary.props}>
+          {summary.words}
+        </p>
+      )}
       {shownHighlights.length > 0 && (
         <ul className="journey-chapter__highlights">
           {shownHighlights.map((highlight, index) => (
-            <li key={index}>{highlight}</li>
+            <li key={index} {...highlight.props}>
+              {highlight.words}
+            </li>
           ))}
         </ul>
       )}

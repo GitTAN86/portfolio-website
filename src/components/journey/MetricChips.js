@@ -4,43 +4,68 @@ import { useEffect, useRef } from "react";
 import gsap from "gsap";
 import { pickText } from "@/lib/journey/normalize";
 
-// "80→95%", "−45%", "40+": the last number counts up from zero when the
-// chips come into view. The finished value is the text in the page; only
-// the visible copy animates, and not at all with reduced motion.
-const lastNumber = /(\d+(?:\.\d+)?)(?!.*\d)/;
+// "80→95%", "−45%", "40+": the last number counts up when the chips come
+// into view. A "from→to" figure counts from its first number (80→95 shows
+// 80→80 … 80→95, never 80→8); any other counts from zero. The finished value
+// is the text in the page; only the visible copy animates, each value keeps
+// the width of its final text (digits are tabular), and with reduced motion
+// nothing moves.
+const NUMBER = /\d+(?:\.\d+)?/g;
+
+export function countPlan(text) {
+  const numbers = [...text.matchAll(NUMBER)];
+  if (numbers.length === 0) return null;
+  const last = numbers[numbers.length - 1];
+  const target = Number(last[0]);
+  const previous = numbers.length > 1 ? Number(numbers[numbers.length - 2][0]) : null;
+  const from = previous !== null && previous <= target && /→|->|–|-/.test(text.slice(numbers[numbers.length - 2].index, last.index)) ? previous : 0;
+  const decimals = (last[0].split(".")[1] || "").length;
+  return {
+    from,
+    target,
+    render: (value) => text.slice(0, last.index) + value.toFixed(decimals) + text.slice(last.index + last[0].length),
+  };
+}
 
 export default function MetricChips({ metrics, locale }) {
   const listRef = useRef(null);
+  const shown = metrics.filter((metric) => metric.value);
+  const valuesKey = shown.map((metric) => metric.value).join("|");
 
   useEffect(() => {
     const list = listRef.current;
     if (!list || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const values = Array.from(list.querySelectorAll("[data-count]"));
     const tweens = [];
-    const observer = new IntersectionObserver((entries) => {
-      if (!entries.some((entry) => entry.isIntersecting)) return;
-      observer.disconnect();
+    const start = () =>
       values.forEach((element, index) => {
-        const full = element.dataset.count;
-        const match = full.match(lastNumber);
-        if (!match) return;
-        const target = Number(match[1]);
-        const counter = { value: 0 };
+        const plan = countPlan(element.dataset.count);
+        if (!plan) return;
+        // Fixed to the final text's width (measured now, in the loaded
+        // font), so the tile never resizes while counting.
+        element.textContent = element.dataset.count;
+        element.style.minWidth = `${Math.ceil(element.getBoundingClientRect().width)}px`;
+        const counter = { value: plan.from };
+        element.textContent = plan.render(plan.from);
         tweens.push(
           gsap.to(counter, {
-            value: target,
+            value: plan.target,
             duration: 1.4,
             delay: index * 0.12,
             ease: "power2.out",
             onUpdate: () => {
-              element.textContent = full.replace(lastNumber, String(Math.round(counter.value)));
+              element.textContent = plan.render(Math.round(counter.value));
             },
             onComplete: () => {
-              element.textContent = full;
+              element.textContent = element.dataset.count;
             },
           })
         );
       });
+    const observer = new IntersectionObserver((entries) => {
+      if (!entries.some((entry) => entry.isIntersecting)) return;
+      observer.disconnect();
+      start();
     });
     observer.observe(list);
     return () => {
@@ -50,15 +75,15 @@ export default function MetricChips({ metrics, locale }) {
         element.textContent = element.dataset.count;
       });
     };
-  }, [metrics]);
+  }, [valuesKey]);
 
-  const shown = metrics.filter((metric) => metric.value);
   if (shown.length === 0) return null;
   return (
     <ul ref={listRef} className="journey-metrics">
       {shown.map((metric, index) => (
         <li key={index} className="journey-metric">
-          <span className="journey-metric__value">
+          {/* Figures always read left to right, also on a Persian page. */}
+          <span className="journey-metric__value" dir="ltr">
             <span className="visually-hidden">{metric.value}</span>
             <span aria-hidden="true" data-count={metric.value}>
               {metric.value}

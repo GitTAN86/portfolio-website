@@ -11,12 +11,17 @@ export default function BoardingPasses({ passes, cvUrl, locale, labels, name, fr
     .filter((pass) => pass.visible !== false && pass.url);
   if (shown.length === 0) return null;
 
+  // The stub tears off, then comes back, so the pass can be used again.
   const tear = (event) => {
     const ticket = event.currentTarget;
+    clearTimeout(Number(ticket.dataset.mendTimer));
     ticket.classList.remove("is-torn");
     // Restart the animation on repeated clicks.
     void ticket.offsetWidth;
     ticket.classList.add("is-torn");
+    const mend = () => ticket.classList.remove("is-torn");
+    ticket.addEventListener("animationend", mend, { once: true });
+    ticket.dataset.mendTimer = String(setTimeout(mend, 1400));
   };
 
   return (
