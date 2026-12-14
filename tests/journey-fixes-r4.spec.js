@@ -75,42 +75,42 @@ test("3.2 figures never show a false value while counting, and tiles keep their 
   await blockFirebase(page);
   await page.goto("/");
   await waitForStage(page);
+  // Record every frame from before the card opens until the count is done.
+  await page.evaluate(() => {
+    window.__samples = [];
+    const start = performance.now();
+    const tick = () => {
+      const values = Array.from(document.querySelectorAll(".journey-card [data-count]"));
+      const tiles = Array.from(document.querySelectorAll(".journey-card .journey-metric"));
+      if (values.length) {
+        window.__samples.push({
+          csat: values[0].textContent,
+          people: values[3]?.textContent,
+          // Layout sizes (the card's entrance animation scales the box).
+          widths: values.map((v) => v.offsetWidth),
+          heights: tiles.map((t) => t.offsetHeight),
+        });
+      }
+      if (performance.now() - start < 4000) requestAnimationFrame(tick);
+    };
+    tick();
+  });
   await openChapter(page, SAP);
-  // The figures count when they come into view inside the card.
-  await card(page).locator(".journey-metrics").evaluate((element) => element.scrollIntoView({ block: "center" }));
-  const samples = await page.evaluate(
-    () =>
-      new Promise((resolve) => {
-        const out = [];
-        const start = performance.now();
-        const tick = () => {
-          const values = Array.from(document.querySelectorAll(".journey-card [data-count]"));
-          const tiles = Array.from(document.querySelectorAll(".journey-card .journey-metric"));
-          out.push({
-            csat: values[0]?.textContent,
-            people: values[3]?.textContent,
-            // Layout sizes (the card's entrance animation scales the box).
-            widths: values.map((v) => v.offsetWidth),
-            heights: tiles.map((t) => t.offsetHeight),
-          });
-          if (performance.now() - start < 2200) requestAnimationFrame(tick);
-          else resolve(out);
-        };
-        tick();
-      })
-  );
+  await page.waitForTimeout(3200);
+  const samples = await page.evaluate(() => window.__samples);
   expect(samples.length).toBeGreaterThan(20);
   // It really counts (several distinct values), and every value is true.
   expect(new Set(samples.map((sample) => sample.csat)).size).toBeGreaterThanOrEqual(3);
   for (const sample of samples) {
     expect(sample.csat).toMatch(/^80→(8\d|9[0-5])%$/);
     expect(sample.people).toMatch(/^\d+\+$/);
-    expect(Number(sample.people.replace("+", ""))).toBeGreaterThanOrEqual(0);
   }
-  const first = samples[0].widths.join(",");
-  expect(samples.every((s) => s.widths.join(",") === first)).toBe(true);
-  const firstHeights = samples[0].heights.join(",");
-  expect(samples.every((s) => s.heights.join(",") === firstHeights)).toBe(true);
+  // Sizes are steady from the moment counting starts (first value 80→80%).
+  const counting = samples.slice(samples.findIndex((sample) => sample.csat !== "80→95%"));
+  const first = counting[0].widths.join(",");
+  expect(counting.every((s) => s.widths.join(",") === first)).toBe(true);
+  const firstHeights = counting[0].heights.join(",");
+  expect(counting.every((s) => s.heights.join(",") === firstHeights)).toBe(true);
 });
 
 test("3.2 with reduced motion the figures show their final values at once", async ({ page }) => {

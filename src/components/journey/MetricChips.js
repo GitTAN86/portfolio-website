@@ -44,7 +44,9 @@ export default function MetricChips({ metrics, locale }) {
         // Fixed to the final text's width (measured now, in the loaded
         // font), so the tile never resizes while counting.
         element.textContent = element.dataset.count;
-        element.style.minWidth = `${Math.ceil(element.getBoundingClientRect().width)}px`;
+        // Layout width, not the on-screen box: the card may still be scaling
+        // in, which would make the box look narrower than the text is.
+        element.style.minWidth = getComputedStyle(element).width;
         const counter = { value: plan.from };
         element.textContent = plan.render(plan.from);
         tweens.push(
