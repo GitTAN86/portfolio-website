@@ -23,6 +23,7 @@ const styles = {
   grid: { display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: "14px" },
   label: { display: "flex", justifyContent: "space-between", alignItems: "center", gap: "8px", color: "#a0a0a0", fontSize: "0.85rem", marginBottom: "6px" },
   input: { width: "100%", padding: "10px", borderRadius: "6px", background: "rgba(0,0,0,0.2)", border: "1px solid rgba(255,255,255,0.1)", color: "white", font: "inherit" },
+  help: { color: "#a0a0a0", fontSize: "0.8rem", margin: 0 },
   small: { padding: "6px 10px", borderRadius: "6px", border: "1px solid rgba(255,255,255,0.15)", background: "rgba(255,255,255,0.05)", color: "white", cursor: "pointer", fontSize: "0.8rem" },
   danger: { padding: "6px 10px", borderRadius: "6px", border: "1px solid rgba(234,67,53,0.3)", background: "rgba(234,67,53,0.1)", color: "#EA4335", cursor: "pointer", fontSize: "0.8rem" },
   translate: { padding: "1px 6px", fontSize: "0.65rem", borderRadius: "3px", background: "rgba(0,255,136,0.1)", border: "1px solid rgba(0,255,136,0.2)", color: "#00ff88", cursor: "pointer" },
@@ -182,6 +183,20 @@ export default function JourneyEditor({
       </div>
 
       <div style={styles.section}>
+        <h4 style={styles.heading}>Passport (start screen)</h4>
+        <p style={styles.help}>
+          Empty name fields are split from the Name above (first word = given name). The code line under the card is
+          made from the English names.
+        </p>
+        <div style={styles.grid}>
+          <Text ctx={ctx} path={["passport", "surname"]} label="Surname" />
+          <Text ctx={ctx} path={["passport", "givenName"]} label="Given name" />
+          <Text ctx={ctx} path={["passport", "basedIn"]} label="Based in" />
+          <Text ctx={ctx} path={["passport", "nextDestination"]} label="Next destination" />
+        </div>
+      </div>
+
+      <div style={styles.section}>
         <div style={{ ...styles.row, justifyContent: "space-between" }}>
           <h4 style={styles.heading}>Stops (chapters, in order)</h4>
           <button type="button" className="submit-btn" style={{ padding: "8px 16px", borderRadius: "8px", fontSize: "0.85rem" }} onClick={() => update(["stops"], (stops) => addStop(stops, languages))}>
@@ -323,13 +338,34 @@ export default function JourneyEditor({
         )}
       />
 
+      <List ctx={ctx}
+        path={["certifications"]}
+        title="Certifications (entry stamps)"
+        blank={() => ({ name: emptyText(codes), issuer: emptyText(codes) })}
+        render={(itemPath) => (
+          <div style={styles.grid}>
+            <Text ctx={ctx} path={[...itemPath, "issuer"]} label="Issuer (big word on the stamp)" />
+            <Text ctx={ctx} path={[...itemPath, "name"]} label="Certificate" />
+          </div>
+        )}
+      />
+
+      <div style={styles.section}>
+        <h4 style={styles.heading}>Contact gate</h4>
+        <Text ctx={ctx} path={["gate", "replyTime"]} label="Reply-time sentence" />
+        <p style={styles.help}>
+          Optional, added after the gate&apos;s intro line, e.g. &quot;I reply within two working days.&quot; The gate&apos;s
+          headline is the title of the last stop.
+        </p>
+      </div>
+
       <div style={styles.section}>
         <h4 style={styles.heading}>Projects section</h4>
         <Visible ctx={ctx} path={["projects", "visible"]} label="Show projects" />
         <List ctx={ctx}
           path={["projects", "items"]}
           title="Projects"
-          blank={() => ({ name: "", url: "", summary: emptyText(codes), tags: [] })}
+          blank={() => ({ name: "", url: "", summary: emptyText(codes), status: emptyText(codes), tags: [] })}
           render={(itemPath, project) => (
             <>
               <div style={styles.grid}>
@@ -337,6 +373,8 @@ export default function JourneyEditor({
                 <Plain ctx={ctx} path={[...itemPath, "url"]} label="Link (optional)" placeholder="https://" />
               </div>
               <Text ctx={ctx} path={[...itemPath, "summary"]} label="Summary" multiline />
+              <Text ctx={ctx} path={[...itemPath, "status"]} label="Status (optional)" />
+              <p style={styles.help}>Empty: &quot;Live&quot; with the link, or &quot;On request&quot; without one.</p>
               <div>
                 <label style={styles.label}>Tags (comma separated)</label>
                 <input

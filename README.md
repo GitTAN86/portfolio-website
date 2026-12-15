@@ -18,14 +18,24 @@ tested automatically for accessibility and regressions.
   open into cards with merger badges, count-up metrics and skills as
   passport stamps; the last stop hands out the CVs as boarding passes and a
   postcard opens the contact form.
+- One **travel world** for the whole page: the start screen is a passport
+  data page beside the globe; About and Skills are one open passport whose
+  pages turn as you scroll (holder pages, travel record, visas, hand-stamped
+  entry stamps for certifications; content flows onto more pages, never
+  scrolls inside a page); Projects is an airport departures board with
+  split-flap names; Contact is the departure gate with boarding passes, an
+  inline postcard form and check-in desks. Night-airport scenes and the
+  link-preview card were made with Gemini (see `docs/design/gemini-prompt-pack.md`).
 - A **Lite** timeline with the same content and no WebGL, chosen
   automatically for reduced motion, weak devices, missing or lost WebGL,
   and switchable in the header.
 - Admin portal (`/admin`) where content is edited, saved as a draft and
   published without touching code, with a change log and rollback; a
   Journey editor for every stop (places, coordinates, text, bullets,
-  metrics, badges, arcs), the CV boarding passes (PDF upload), stamps,
-  projects and awards; visitor
+  metrics, badges, arcs), the passport fields (surname, given name, based
+  in, next destination), certifications, the CV boarding passes (PDF
+  upload), stamps, projects (with an optional status) and awards, and the
+  gate's reply-time sentence; visitor
   stats and feedback inbox with CSV/XLSX export; role-based access (super
   admin, content manager).
 
@@ -72,17 +82,20 @@ cPanel (LiteSpeed) behind Cloudflare
 ```text
 src/
   app/
-    page.js            Home page (journey, about, skills, projects, contact)
+    page.js            Home page (journey, passport, departures board, gate)
     layout.js          Metadata, JSON-LD, fonts
     admin/             CMS portal (client-side, Firebase Auth)
     robots.txt, sitemap.js, opengraph-image.jpg
-  components/          Header, About slider, Projects, Footer, dialogs…
+  components/          Header, feedback dialog, visit counter…
     journey/           The Journey: chapters, rail, card, Lite, globe/
+    travel/            Passport, pinned passport book, departures board, gate
     admin/             Journey editor
   lib/                 Firebase setup, CMS fallback content, site facts
     journey/           Journey content model, defaults, globe maths
+    travel/            toTravelWorld: passport, pages, board, gate from the CMS
 scripts/               Land-mask generator for the globe
 public/journey/        Land mask image
+public/images/travel/  Night-airport scenes (WebP, desktop and phone)
 public/.htaccess       Security and caching headers for the live host
 tests/                 Playwright end-to-end and accessibility tests
 firestore.rules        Recommended Firestore security rules (see SECURITY.md)
