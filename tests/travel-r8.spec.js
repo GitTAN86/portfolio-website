@@ -188,3 +188,19 @@ for (const locale of ["en", "fa"]) {
     expect([...new Set(failures)]).toEqual([]);
   });
 }
+
+test("7.3 no sideways scrolling at 320px even with the system fallback fonts", async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== "mobile", "phone");
+  await page.setViewportSize({ width: 320, height: 740 });
+  await blockFirebase(page);
+  // Without the web fonts (slow network, or a test machine without them)
+  // the system fonts are wider: seen on CI as a 322px-wide page.
+  await page.route(/fonts\.(googleapis|gstatic)\.com/, (route) => route.abort());
+  await page.goto("/");
+  await waitForStage(page);
+  await nextFrames(page, 4);
+  for (const id of ["journey", "passport", "projects", "contact"]) {
+    if (id !== "journey") await scrollToSection(page, id);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), id).toBeLessThanOrEqual(320);
+  }
+});
