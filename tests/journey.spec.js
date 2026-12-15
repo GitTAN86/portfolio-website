@@ -34,6 +34,8 @@ test("rail opens the right chapter", async ({ page }) => {
 
 test("keyboard moves through chapters", async ({ page }) => {
   await page.goto("/");
+  // Keys are handled once the Journey is ready.
+  await page.locator("#journey[data-ready]").waitFor({ state: "attached" });
   await page.locator(".journey-rail button").first().focus();
   await page.keyboard.press("ArrowRight");
   await page.keyboard.press("ArrowRight");
