@@ -51,9 +51,9 @@ export function passportSections(data, locale, { showAbout = true, showSkills = 
       slide.paragraphs.forEach((paragraph, para) =>
         splitSentences(paragraph, locale).forEach((text) => units.push({ type: "sentence", para, text }))
       );
-      sections.push({ key: `holder-${slideIndex}`, group: "holder", kind: "holder", units });
+      sections.push({ key: `holder-${slideIndex}`, group: "holder", kind: "holder", units, locale });
     });
-    sections.push({ key: "record", group: "record", kind: "record", units: recordFor(data, locale) });
+    sections.push({ key: "record", group: "record", kind: "record", units: recordFor(data, locale), locale });
   }
   if (showSkills) {
     const visas = visasFor(data, locale);
@@ -125,7 +125,9 @@ function Units({ section, from, to, mark }) {
             <span className="record__year">{row.upcoming ? section.upcomingLabel : row.year}</span>
             <span className="record__entry">
               <strong>{row.place}</strong>
-              {row.line}
+              <span className="record__line" {...(row.lineLang && row.lineLang !== section.locale ? { lang: row.lineLang, dir: "ltr" } : {})}>
+                {row.line}
+              </span>
             </span>
           </li>
         ))}

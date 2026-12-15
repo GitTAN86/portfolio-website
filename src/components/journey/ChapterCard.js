@@ -9,7 +9,9 @@ const CLOSE_DRAG = 80;
 export default function ChapterCard({ stop, locale, closeLabel, onClose, onTabOut, extras }) {
   const cardRef = useRef(null);
 
+  // A new chapter starts at the top of the card (the element is reused).
   useEffect(() => {
+    if (cardRef.current) cardRef.current.scrollTop = 0;
     cardRef.current?.focus({ preventScroll: true });
   }, [stop.id]);
 

@@ -62,11 +62,24 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
     request(index, { openCard: more });
   };
 
-  const closeCard = () => {
+  // Focus goes back to what opened the card (a More button, a rail stop or
+  // a pin) once the chapter panel is visible again; if that is off screen,
+  // to the current stop on the rail.
+  const closeCard = (target) => {
     close();
-    const trigger = cardTriggerRef.current;
-    const fallback = railButtons()[activeIndex];
-    (trigger?.isConnected ? trigger : fallback)?.focus({ preventScroll: true });
+    const index = activeIndex;
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const trigger = target || cardTriggerRef.current;
+        const fallback = railButtons()[index];
+        const onScreen = (element) => {
+          if (!element?.isConnected) return false;
+          const box = element.getBoundingClientRect();
+          return box.width > 0 && box.bottom > 0 && box.top < window.innerHeight && getComputedStyle(element).visibility !== "hidden";
+        };
+        (onScreen(trigger) ? trigger : fallback)?.focus({ preventScroll: true });
+      })
+    );
   };
 
   const onKeyDown = (event) => {
@@ -167,13 +180,18 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
     return () => window.removeEventListener("keydown", listener);
   }, []);
 
-  // Tab past the card's last control goes on to the next stop on the rail;
-  // Shift+Tab before its first goes back to the current one. Both are on
-  // screen, so the page never jumps.
+  // Tab past the card's last control closes it and moves on to the chapter's
+  // panel; Shift+Tab before its first goes back to the current rail stop.
+  // Both are on screen, so the page never jumps.
   const onCardTabOut = (forward) => {
-    const buttons = railButtons();
-    const next = forward ? Math.min(activeIndex + 1, buttons.length - 1) : activeIndex;
-    buttons[next]?.focus({ preventScroll: true });
+    if (!forward) {
+      railButtons()[activeIndex]?.focus({ preventScroll: true });
+      return;
+    }
+    // Forward: the card closes and focus moves on to the chapter's own
+    // panel (its More button), so Tab carries on through the page.
+    const panelMore = sectionRef.current?.querySelector(`.journey-chapter[data-stop-id="${activeStop?.id}"] .journey-chapter__more`);
+    closeCard(panelMore);
   };
 
   const name = text(journey?.intro?.title) || text(data.heroName);
@@ -228,7 +246,7 @@ export default function Journey({ data, locale, lite, onActiveChange }) {
                 stop={activeStop}
                 locale={locale}
                 closeLabel={labels.close}
-                onClose={closeCard}
+                onClose={() => closeCard()}
                 extras={extrasFor(safeIndex)}
               />
             )}

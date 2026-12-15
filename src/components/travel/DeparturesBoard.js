@@ -48,7 +48,7 @@ function Status({ project, labels }) {
       {project.url ? (
         <a href={project.url} target="_blank" rel="noopener noreferrer">
           {shown}
-          {kind === "live" && <span aria-hidden="true"> · {labels.visitProject}</span>}
+          {kind === "live" && <span aria-hidden="true">{"\u00a0·\u00a0"}{labels.visitProject}</span>}
           <span className="visually-hidden">
             {" "}
             {project.name} ({labels.opensNewTab})

@@ -101,6 +101,8 @@ test("entry stamps look stamped by hand: tilted, in different shapes and inks", 
   await serveFields(page, await manyCertifications(page, 8));
   await page.goto("/");
   await waitForStage(page);
+  await expect(page.locator("#passport .entry-stamp")).toHaveCount(8);
+  await page.locator("#passport[data-paginated]").waitFor({ state: "attached" });
   const stamps = await page.locator("#passport .entry-stamp").evaluateAll((elements) =>
     elements.map((element) => ({
       shape: element.dataset.shape,

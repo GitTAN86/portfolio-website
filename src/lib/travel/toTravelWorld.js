@@ -88,6 +88,8 @@ export function recordFor(data = {}, locale = "en") {
       upcoming: stop.kind === "next",
       place: firstPart(stop.place, locale),
       line: [asText(stop.title, locale), organisation].filter(Boolean).join(", "),
+      // English standing in for a missing translation (read left to right).
+      lineLang: locale !== "en" && !own(stop.title, locale) ? "en" : locale,
     };
   });
 }

@@ -69,5 +69,10 @@ export const scrollToSection = (event, id) => {
   };
   window.scrollTo({ top: aim(), behavior });
   keepAiming(aim, behavior);
+  // Keyboard focus moves with the view, so the next Tab continues from the
+  // section, not from the menu at the top of the page.
+  const focusTarget = home ? document.getElementById("main-content") || target : target;
+  if (!focusTarget.hasAttribute("tabindex")) focusTarget.setAttribute("tabindex", "-1");
+  focusTarget.focus({ preventScroll: true });
   history.pushState(null, "", `#${id}`);
 };

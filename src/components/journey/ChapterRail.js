@@ -1,4 +1,4 @@
-import { pickText } from "@/lib/journey/normalize";
+import { pickTextWithLang } from "@/lib/journey/normalize";
 import { journeyLabels } from "@/lib/journey/labels";
 
 // Numbered stops beside the globe. Buttons, so keyboard and screen reader
@@ -12,7 +12,8 @@ export default function ChapterRail({ stops, locale, activeIndex, numberOffset, 
         {stops.map((stop, index) => {
           const number = index + numberOffset;
           const isIntro = stop.kind === "intro";
-          const title = pickText(stop.title, locale);
+          const { text: title, lang } = pickTextWithLang(stop.title, locale);
+          const langProps = lang !== locale ? { lang, dir: lang === "fa" ? "rtl" : "ltr" } : {};
           return (
             <li key={stop.id}>
               <button
@@ -25,8 +26,10 @@ export default function ChapterRail({ stops, locale, activeIndex, numberOffset, 
                 <span className="journey-rail__dot" aria-hidden="true">
                   {isIntro ? <i className="fa-solid fa-earth-asia"></i> : number}
                 </span>
+                {/* The language mark goes on the words, not the label: the
+                    label is placed by the page's direction. */}
                 <span className="journey-rail__label" aria-hidden="true">
-                  {title}
+                  <span {...langProps}>{title}</span>
                 </span>
               </button>
             </li>

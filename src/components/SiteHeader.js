@@ -101,7 +101,12 @@ export default function SiteHeader({ name, items, labels, children }) {
               ))}
             </ul>
           </nav>
-          {children && <div className="site-header__lang">{children}</div>}
+          {/* Choosing a language or Lite view closes the phone menu. */}
+          {children && (
+            <div className="site-header__lang" onClick={(event) => event.target.closest("button") && setIsMenuOpen(false)} onChange={() => setIsMenuOpen(false)}>
+              {children}
+            </div>
+          )}
         </div>
       </div>
     </header>

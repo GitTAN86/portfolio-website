@@ -1112,10 +1112,13 @@ html {
     --journey-accent: #ffcc66;
     position: relative;
     color: var(--color-text);
+    /* The night sky of the page, with the Journey's glow fading out at
+       its end, so there is no seam where the passport begins. */
     background:
+        linear-gradient(180deg, rgba(6, 11, 30, 0) calc(100% - 60vh), #060b1e 100%),
         radial-gradient(ellipse at 70% 40%, rgba(40, 72, 160, 0.35), transparent 60%),
         radial-gradient(ellipse at 20% 80%, rgba(120, 60, 200, 0.18), transparent 55%),
-        #050814;
+        #060b1e;
 }
 
 /* The globe and the rail/card stick inside layers that span the section
@@ -2083,14 +2086,24 @@ html {
         font-size: 1.2rem;
     }
 
+    /* Short phones: the two buttons side by side. */
     .passport__actions {
+        flex-direction: row;
         gap: 0.45rem;
         margin-top: 0.6rem;
     }
 
+    .passport__btn {
+        flex: 1 1 0;
+        min-width: 0;
+        padding-inline: 0.5rem;
+        font-size: 0.85rem;
+        white-space: nowrap;
+    }
+
+    /* The code line is decoration: on short phones the buttons need the room. */
     .passport__code {
-        margin-top: 0.6rem;
-        padding-top: 0.45rem;
+        display: none;
     }
 }
 
@@ -2992,7 +3005,7 @@ body:has(#journey) {
 
 /* Long names: smaller tiles, and on wide screens the word keeps its row
    (the table makes the column wide enough). */
-@media (min-width: 768px) {
+@media (min-width: 1024px) {
     .flap--long .flap__word {
         flex-wrap: nowrap;
     }
@@ -3143,8 +3156,9 @@ body:has(#journey) {
     color: #cdb98d;
 }
 
-/* Phones: each departure is a card. */
-@media (max-width: 767px) {
+/* Phones and tablets: each departure is a card (a four-column table is
+   too tight below 1024px). */
+@media (max-width: 1023px) {
     .board__table thead {
         position: absolute;
         width: 1px;
@@ -3552,5 +3566,105 @@ body:has(#journey) {
         width: 28px;
         height: 28px;
         font-size: 0.72rem;
+    }
+}
+
+/* Sections and markers take focus from the menu links (so Tab continues
+   there); they need no ring of their own. */
+section[tabindex="-1"]:focus,
+.passport-book__mark:focus,
+#main-content:focus {
+    outline: none;
+}
+
+.record__line {
+    display: block;
+}
+
+/* An English line inside a Persian record keeps the record's alignment. */
+[dir="rtl"] .record__line[dir="ltr"] {
+    text-align: right;
+}
+
+
+/* Passport photos never take more than about a third of the screen's
+   height, so a page on a short screen (a phone on its side) still has room
+   for the words. Measured the same way in the hidden copy. */
+.passport-book[data-pinned] .holder__photo,
+.passport-book__measure .holder__photo {
+    max-height: min(16rem, 30svh);
+}
+
+/* The message dialog in the site's own look: night card, gold action. */
+.feedback-dialog .feedback-dialog__icon {
+    border-color: #e7c27d;
+    background: rgba(231, 194, 125, 0.12);
+    color: #e7c27d;
+}
+
+.feedback-dialog .submit-btn {
+    color: #0a1124;
+    background: linear-gradient(135deg, #f3dca8, #d6a85a);
+    box-shadow: 0 10px 30px rgba(231, 194, 125, 0.25);
+}
+
+.feedback-dialog .submit-btn:hover {
+    background: linear-gradient(135deg, #f8e6bd, #e0b46a);
+    box-shadow: 0 10px 30px rgba(231, 194, 125, 0.35);
+}
+
+/* The buttons keep clear of the ghost photo at the card's corner. */
+@media (min-width: 768px) {
+    .passport__actions {
+        padding-inline-end: 6rem;
+    }
+}
+
+/* On phones the number strip sits on a solid band, so chapter text
+   never shows through it. */
+@media (max-width: 767px) {
+    .journey-rail {
+        top: var(--header-height);
+        padding-block: 6px;
+        background: rgba(6, 11, 30, 0.94);
+        border-bottom: 1px solid rgba(160, 190, 255, 0.12);
+    }
+
+    .journey-rail ol {
+        background: transparent;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+    }
+}
+
+/* Short screens: a compact page heading leaves room for the content, and
+   the photo sits at the side (whole, not a thin strip) with the words
+   beside it. */
+@media (max-height: 500px) {
+    .passport-book[data-pinned] .holder__photo,
+    .passport-book__measure .holder__photo {
+        float: inline-start;
+        width: auto;
+        height: min(9rem, 34svh);
+        max-height: none;
+        aspect-ratio: 4 / 3;
+        margin: 0 1rem 0.5rem 0;
+        margin-inline: 0 1rem;
+    }
+
+    .passport-page {
+        padding: 1rem 1.5rem 1.75rem;
+    }
+
+    .passport-page__title {
+        font-size: 1.3rem;
+    }
+
+    .passport-page__sub {
+        margin: 0.15rem 0 0.6rem;
+    }
+
+    .passport-page__number {
+        bottom: 0.45rem;
     }
 }

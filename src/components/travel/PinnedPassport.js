@@ -72,10 +72,24 @@ const paginateSection = (page, kind, unitCount, pageHeight, slack) => {
     }
   });
   pages.push({ from, to: unitCount });
+  // No lone last row: a record page holding one entry takes one more from
+  // the page before (which then holds one fewer, so both still fit).
+  if (kind === "record" && pages.length > 1) {
+    const last = pages[pages.length - 1];
+    const before = pages[pages.length - 2];
+    if (last.to - last.from === 1 && before.to - before.from >= 3) {
+      before.to -= 1;
+      last.from -= 1;
+    }
+  }
   return pages;
 };
 
 const MAX_FIXES = 4;
+
+// One page at a time on phones, and on any screen too short for a spread
+// (a phone on its side): the page is then wide enough to hold real content.
+const SINGLE_PAGE = "(max-width: 767px), (max-height: 500px)";
 
 /**
  * About and Skills as one passport. While the visitor scrolls past it, the
@@ -89,6 +103,10 @@ const MAX_FIXES = 4;
 export default function PinnedPassport({ data, locale }) {
   const sectionRef = useRef(null);
   const measureRef = useRef(null);
+  // The page being read ({ section, from }), kept while scrolling and frozen
+  // during a resize, so the reader lands on the same page afterwards.
+  const anchorRef = useRef(null);
+  const frozenRef = useRef(false);
   const labels = journeyLabels(locale);
   const showAbout = data.sectionVisibility?.about !== false;
   const showSkills = data.sectionVisibility?.skills !== false;
@@ -150,6 +168,30 @@ export default function PinnedPassport({ data, locale }) {
   const pageCount = pageList.length;
   const pageKeys = pageList.map((page) => page.key).join(",");
 
+  // After a resize has been laid out, scroll to the spread that now holds
+  // the page the reader was on.
+  const restoreAnchor = (section) => {
+    const anchor = anchorRef.current;
+    if (!frozenRef.current || !anchor) {
+      frozenRef.current = false;
+      return;
+    }
+    requestAnimationFrame(() => {
+      const faces = Array.from(section.querySelectorAll(".passport-book__face"));
+      const index = faces.findIndex(
+        (face) => face.dataset.section === anchor.section && Number(face.dataset.from) <= anchor.from && anchor.from < Number(face.dataset.to)
+      );
+      if (index >= 0) {
+        const single = section.dataset.mode === "single";
+        const unit = single ? index : Math.floor(index / 2);
+        const stage = section.querySelector(".passport-book__stage");
+        const top = section.getBoundingClientRect().top + window.scrollY;
+        window.scrollTo({ top: top + (HOLD + unit) * (stage.offsetHeight || window.innerHeight), behavior: "instant" });
+      }
+      frozenRef.current = false;
+    });
+  };
+
   // Turning: pins the book and turns the leaves with the scroll.
   useEffect(() => {
     const section = sectionRef.current;
@@ -160,7 +202,7 @@ export default function PinnedPassport({ data, locale }) {
     const aboutMark = section.querySelector("#about");
     const skillsMark = section.querySelector("#skills");
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const narrow = window.matchMedia("(max-width: 767px)");
+    const narrow = window.matchMedia(SINGLE_PAGE);
     let frame = 0;
 
     const layoutBook = () => {
@@ -193,6 +235,17 @@ export default function PinnedPassport({ data, locale }) {
         ? clamp(-rect.top / stageHeight - HOLD, 0, Math.max(0, units - 1))
         : 0;
       section.dataset.spread = String(Math.round(progress));
+
+      if (!frozenRef.current) {
+        const reading = pinned && rect.top <= 1 && rect.bottom >= window.innerHeight - 1;
+        if (!reading) anchorRef.current = null;
+        else {
+          const spread = Math.round(progress);
+          const candidates = single ? [spread] : [spread * 2, spread * 2 + 1];
+          const face = candidates.map((i) => faces[i]).find((f) => f && f.dataset.from !== undefined);
+          anchorRef.current = face ? { section: face.dataset.section, from: Number(face.dataset.from) } : null;
+        }
+      }
 
       if (pinned && single) {
         faces.forEach((face, index) => {
@@ -244,7 +297,13 @@ export default function PinnedPassport({ data, locale }) {
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(update);
     };
+    let lastWidth = window.innerWidth;
     const relayout = () => {
+      // A new width (resize, rotation) repaginates: keep the page being read.
+      if (window.innerWidth !== lastWidth) {
+        lastWidth = window.innerWidth;
+        if (anchorRef.current) frozenRef.current = true;
+      }
       state = layoutBook();
       schedule();
     };
@@ -325,14 +384,14 @@ export default function PinnedPassport({ data, locale }) {
     };
 
     const later = () => {
-      setSpread(!window.matchMedia("(max-width: 767px)").matches);
+      setSpread(!window.matchMedia(SINGLE_PAGE).matches);
       clearTimeout(timer);
       fixesRef.current = 0;
       timer = setTimeout(run, 150);
     };
 
     setMeasuring(!reduce.matches);
-    setSpread(!window.matchMedia("(max-width: 767px)").matches);
+    setSpread(!window.matchMedia(SINGLE_PAGE).matches);
     delete section.dataset.paginated;
     if (document.fonts?.ready)
       document.fonts.ready.then(() => requestAnimationFrame(run));
@@ -380,6 +439,7 @@ export default function PinnedPassport({ data, locale }) {
         setPass((value) => value + 1);
       } else {
         section.dataset.paginated = "true";
+        restoreAnchor(section);
       }
     });
     return () => cancelAnimationFrame(frame);
@@ -414,6 +474,8 @@ export default function PinnedPassport({ data, locale }) {
         className={`passport-book__face passport-book__face--${side}`}
         data-page={page.sectionData.group}
         data-section={page.sectionData.key}
+        data-from={page.from}
+        data-to={page.to}
       >
         <PassportPage
           section={page.sectionData}

@@ -86,9 +86,9 @@ test("Lite toggle persists", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator(".journey-globe-slot")).toHaveCount(1);
   await openNavIfCollapsed(page);
-  const toggle = page.getByRole("button", { name: /lite/i });
-  await toggle.click();
-  await expect(toggle).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: /lite/i }).click();
+  // (On phones the menu closes after the choice, so check the toggle itself.)
+  await expect(page.locator(".journey-lite-toggle")).toHaveAttribute("aria-pressed", "true");
   await expect(page.locator(".journey-lite")).toBeVisible();
   await page.reload();
   await expect(page.locator(".journey-lite")).toBeVisible();
