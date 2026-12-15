@@ -87,6 +87,10 @@ const paginateSection = (page, kind, unitCount, pageHeight, slack) => {
 
 const MAX_FIXES = 4;
 
+// On phones a page only moves in the middle of its scroll: it holds still
+// for this share of the screen before and after the slide.
+const SLIDE_FROM = 0.3;
+
 // One page at a time on phones, and on any screen too short for a spread
 // (a phone on its side): the page is then wide enough to hold real content.
 const SINGLE_PAGE = "(max-width: 767px), (max-height: 500px)";
@@ -249,15 +253,17 @@ export default function PinnedPassport({ data, locale }) {
 
       if (pinned && single) {
         faces.forEach((face, index) => {
-          const turned =
+          // Phones: each page rests for most of its screen of scrolling and
+          // slides away in the short window between, so wherever the scroll
+          // stops the reader sees one whole page, never two half-turned ones.
+          const raw =
             index < faces.length - 1 ? clamp(progress - index, 0, 1) : 0;
+          const turned = clamp((raw - SLIDE_FROM) / (1 - 2 * SLIDE_FROM), 0, 1);
           face.style.setProperty("--t", turned.toFixed(4));
           face.style.zIndex = String(faces.length - index + 10);
-          // A page turned past halfway shows its back: made transparent here
-          // rather than trusting backface-visibility, which some browsers
-          // (Safari) ignore for pages with blended or transformed content.
-          // Transparent, not hidden, so screen readers still read it.
-          face.style.opacity = turned >= 0.5 ? "0" : "";
+          // Fades as it slides; fully gone pages stay transparent, not
+          // hidden, so screen readers still read them.
+          face.style.opacity = turned > 0 ? Math.max(0, 1 - turned * 1.8).toFixed(3) : "";
         });
         leaves.forEach((leaf) => leaf.style.removeProperty("--t"));
       } else {

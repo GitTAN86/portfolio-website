@@ -1559,6 +1559,7 @@ html {
 }
 
 .journey-chapter__more {
+    margin-top: 1rem;
     display: inline-flex;
     align-items: center;
     min-height: 44px;
@@ -2021,6 +2022,126 @@ html {
         clip-path: inset(50%);
     }
 
+    /* Phones: the top half of the screen is a window onto the globe and
+       each stop is a ticket stub that rises from the bottom, then holds in
+       the lower half while it is read, never covering the globe. */
+    .journey--globe .journey-chapter {
+        align-items: flex-start;
+        /* A third of a screen longer than the screen: the stub holds still
+           for that third while it is read. */
+        min-height: 135svh;
+        padding: var(--stub-top) 0.9rem 1.5rem;
+        --stub-top: clamp(calc(var(--header-height) + 4.75rem), 47svh, calc(100svh - 21rem));
+    }
+
+    .journey--globe .journey-chapter__panel {
+        position: sticky;
+        top: var(--stub-top);
+        width: 100%;
+        padding: 0 1.35rem 1.35rem;
+        border: 1px solid rgba(231, 194, 125, 0.24);
+        border-radius: 18px;
+        background:
+            linear-gradient(180deg, rgba(231, 194, 125, 0.07), transparent 5.5rem),
+            #0b1230;
+        backdrop-filter: none;
+        -webkit-backdrop-filter: none;
+        box-shadow: 0 -18px 48px rgba(2, 5, 16, 0.55);
+    }
+
+    /* The stub: where and when, above a tear line with a notch each side. */
+    .journey--globe .journey-chapter__meta {
+        position: relative;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 0.15rem 1rem;
+        margin: 0 -1.35rem 1.1rem;
+        padding: 1rem 1.35rem 0.9rem;
+        border-bottom: 2px dashed rgba(231, 194, 125, 0.3);
+        font-size: 0.95rem;
+        font-weight: 600;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+
+    .journey--globe .journey-chapter__meta::before,
+    .journey--globe .journey-chapter__meta::after {
+        content: "";
+        position: absolute;
+        bottom: -0.7rem;
+        width: 1.3rem;
+        height: 1.3rem;
+        border: 1px solid rgba(231, 194, 125, 0.24);
+        border-radius: 50%;
+        background: #060b1e;
+    }
+
+    .journey--globe .journey-chapter__meta::before {
+        left: -0.7rem;
+    }
+
+    .journey--globe .journey-chapter__meta::after {
+        right: -0.7rem;
+    }
+
+    .journey--globe .journey-chapter__place {
+        order: -1;
+        color: #e8ecfb;
+    }
+
+    .journey--globe .journey-chapter__dates {
+        color: var(--journey-accent);
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+    }
+
+    .journey--globe .journey-chapter__sep {
+        display: none;
+    }
+
+    .journey--globe .journey-chapter__title {
+        font-size: 1.45rem;
+        letter-spacing: -0.01em;
+    }
+
+    .journey--globe .journey-chapter__org {
+        margin-bottom: 0.6rem;
+    }
+
+    .journey--globe .journey-chapter__summary {
+        max-width: 34em;
+        line-height: 1.55;
+    }
+
+    /* Leaving: once its stop ends, the stub fades and lifts away quickly
+       rather than sliding over the globe. */
+    @supports (animation-timeline: view()) {
+        .journey--globe .journey-chapter {
+            view-timeline: --journey-stop block;
+        }
+
+        .journey--globe .journey-chapter:not([data-kind="next"]) .journey-chapter__panel {
+            animation: journeyStubOut linear both;
+            animation-timeline: --journey-stop;
+            animation-range: exit 0% exit 22%;
+        }
+
+        @keyframes journeyStubOut {
+            to {
+                opacity: 0;
+                translate: 0 -1.5rem;
+            }
+        }
+    }
+
+    /* The last stop carries boarding passes and the postcard: it scrolls. */
+    .journey--globe .journey-chapter[data-kind="next"] .journey-chapter__panel {
+        position: relative;
+        top: auto;
+    }
+
     /* The card is a bottom sheet on phones. */
     .journey-card {
         top: auto;
@@ -2108,6 +2229,10 @@ html {
 }
 
 @media (prefers-reduced-motion: reduce) {
+    .journey--globe .journey-chapter__panel {
+        animation: none !important;
+    }
+
     .journey-start i,
     .journey-card {
         animation: none;
@@ -2505,20 +2630,26 @@ body:has(#journey) {
     display: contents;
 }
 
+/* Phones: one page at a time. A 3D turn on a 360px page squashes its text
+   and shows the next page through it, so here the page slides off to the
+   inline-start side and fades instead. */
 .passport-book[data-pinned][data-mode="single"] .passport-book__face,
 .passport-book[data-pinned][data-mode="single"] .passport-book__leaf .passport-book__face {
     inset: 0;
     width: 100%;
-    transform-origin: left center;
-    transform: rotateY(calc(var(--t, 0) * -180deg));
-    backface-visibility: hidden;
-    -webkit-backface-visibility: hidden;
+    transform-origin: center bottom;
+    transform: translateX(calc(var(--t, 0) * -108%)) rotate(calc(var(--t, 0) * -6deg));
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
 }
 
 [dir="rtl"] .passport-book[data-pinned][data-mode="single"] .passport-book__face,
 [dir="rtl"] .passport-book[data-pinned][data-mode="single"] .passport-book__leaf .passport-book__face {
-    transform-origin: right center;
-    transform: rotateY(calc(var(--t, 0) * 180deg));
+    transform: translateX(calc(var(--t, 0) * 108%)) rotate(calc(var(--t, 0) * 6deg));
+}
+
+.passport-book[data-pinned][data-mode="single"] .passport-book__stage {
+    overflow: hidden;
 }
 
 /* A page: light polycarbonate with guilloche lines and a faint hologram. */

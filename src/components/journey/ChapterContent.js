@@ -39,7 +39,17 @@ export default function ChapterContent({ stop, locale, detail = "full", headingI
 
   return (
     <>
-      {meta && <p className="journey-chapter__meta">{meta}</p>}
+      {meta && (
+        <p className="journey-chapter__meta">
+          {text(stop.dates) && <span className="journey-chapter__dates">{text(stop.dates)}</span>}
+          {text(stop.dates) && text(stop.place) && (
+            <span className="journey-chapter__sep" aria-hidden="true">
+              {" · "}
+            </span>
+          )}
+          {text(stop.place) && <span className="journey-chapter__place">{text(stop.place)}</span>}
+        </p>
+      )}
       <h2 id={headingId} className="journey-chapter__title" {...title.props}>
         {title.words}
       </h2>
