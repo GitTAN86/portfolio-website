@@ -24,8 +24,11 @@ export function pickTextWithLang(value, locale) {
   if (typeof value === "string") return { text: value, lang: locale };
   if (!isObject(value)) return { text: "", lang: locale };
   const own = value[locale];
-  if (typeof own === "string" && own.trim()) return { text: own, lang: locale };
-  return { text: typeof value.en === "string" ? value.en : "", lang: "en" };
+  const english = typeof value.en === "string" ? value.en : "";
+  // A copy of the English (the admin fills untranslated fields with it) is
+  // English, not the page language.
+  if (typeof own === "string" && own.trim() && (locale === "en" || own.trim() !== english.trim())) return { text: own, lang: locale };
+  return { text: english, lang: "en" };
 }
 
 function languageCodes(languages) {

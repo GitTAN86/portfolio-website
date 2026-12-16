@@ -37,8 +37,13 @@ const splitName = (fullName) => {
 };
 
 // Only the page language's own text (no English fallback).
-const own = (value, locale) =>
-  value && typeof value === "object" && typeof value[locale] === "string" ? value[locale].trim() : "";
+// (A copy of the English, as the admin stores untranslated fields, is not
+// the page language's own text.)
+const own = (value, locale) => {
+  if (!value || typeof value !== "object" || typeof value[locale] !== "string") return "";
+  const text = value[locale].trim();
+  return locale !== "en" && text === String(value.en || "").trim() ? "" : text;
+};
 
 /** The passport data page: names, occupation, places, photo, CV and code lines. */
 export function passportFor(data = {}, locale = "en") {

@@ -39,7 +39,7 @@ test("the admin ships editor fields for the new content", async ({ request }, te
   expect(scripts.length).toBeGreaterThan(0);
   let code = "";
   for (const src of scripts) code += await (await request.get(src)).text();
-  for (const label of ["Passport (start screen)", "Based in", "Next destination", "Certifications (entry stamps)", "Status (optional)", "Reply-time sentence"]) {
+  for (const label of ["Passport (start screen)", "Based in", "Next destination", "Certifications (entry stamps)", "Status (optional)", "Reply-time sentence", "Import content", "Export content", "Apply import", "Translate all fields", "Replace existing translations"]) {
     expect(code.includes(label), label).toBe(true);
   }
 });

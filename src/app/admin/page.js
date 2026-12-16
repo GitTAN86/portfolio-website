@@ -24,6 +24,7 @@ import {
 } from "firebase/firestore";
 import { ref, uploadBytes, getDownloadURL, deleteObject } from "firebase/storage";
 import JourneyEditor from "@/components/admin/JourneyEditor";
+import ContentTransfer from "@/components/admin/ContentTransfer";
 import { DEFAULT_JOURNEY } from "@/lib/journey/defaults";
 import { normalizeJourney } from "@/lib/journey/normalize";
 import Link from "next/link";
@@ -2021,6 +2022,34 @@ Please edit the context text according to the instructions. Ensure you keep the 
                                 </button>
                             </div>
                         </div>
+
+                        {/* Import, export and Translate all (form only; saved by Save Draft) */}
+                        <ContentTransfer
+                            languages={supportedLanguages.filter(l => l.code === "en" || enabledLanguages.includes(l.code))}
+                            getState={() => ({
+                                heroName, heroTagline, heroHeadline, aboutText, aboutSlides,
+                                skills, experience, journey,
+                                linkedin, email: emailLink, whatsapp, profileImage, cvUrl,
+                            })}
+                            applyState={(next) => {
+                                const langs = supportedLanguages;
+                                if (next.heroName) setHeroName(next.heroName);
+                                if (next.heroTagline) setHeroTagline(next.heroTagline);
+                                if (next.heroHeadline) setHeroHeadline(next.heroHeadline);
+                                if (next.aboutText) setAboutText(next.aboutText);
+                                if (next.aboutSlides) setAboutSlides(parseAboutSlides(next.aboutSlides, langs));
+                                if (next.skills) setSkills(parseSkills(next.skills, [], langs));
+                                if (next.experience) setExperience(parseExperience(next.experience, [], langs));
+                                if (next.journey) setJourney(normalizeJourney(next.journey, DEFAULT_JOURNEY, langs));
+                                if (typeof next.linkedin === "string") setLinkedin(next.linkedin);
+                                if (typeof next.email === "string") setEmailLink(next.email);
+                                if (typeof next.whatsapp === "string") setWhatsapp(next.whatsapp);
+                                if (typeof next.profileImage === "string") setProfileImage(next.profileImage);
+                                if (typeof next.cvUrl === "string") setCvUrl(next.cvUrl);
+                            }}
+                            callGemini={callGemini}
+                            showToast={showToast}
+                        />
 
                         {/* Language Selection Dropdown for Admin Editor */}
                         <div style={{

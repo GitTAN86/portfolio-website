@@ -198,3 +198,12 @@ test("gate: an English headline on another page language is marked as English", 
   expect(gateFor(data(), "fa").headlineLang).toBe("en");
   expect(gateFor(data(), "en").headlineLang).toBe("en");
 });
+
+test("a Persian field that only copies the English is treated as English (left to right)", async () => {
+  const { pickTextWithLang } = await import("../src/lib/journey/normalize.js");
+  expect(pickTextWithLang({ en: "Next destination", fa: "Next destination" }, "fa")).toEqual({ text: "Next destination", lang: "en" });
+  expect(pickTextWithLang({ en: "SAP", fa: "اس‌اپی" }, "fa")).toEqual({ text: "اس‌اپی", lang: "fa" });
+  const journey = normalizeJourney(undefined);
+  journey.projects.items[0].summary = { en: "AI career platform", fa: "AI career platform" };
+  expect(boardFor(data({ journey }), "fa").projects[0].summaryLang).toBe("en");
+});
