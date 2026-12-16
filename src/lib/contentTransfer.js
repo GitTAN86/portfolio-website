@@ -98,8 +98,12 @@ const matchItem = (list, item, index) => {
 const merge = (current, incoming, languages, structural) => {
   if (incoming === undefined) return current;
   if (isLanguageMap(incoming) && (isLanguageMap(current) || current === undefined || current === null)) {
-    const base = isLanguageMap(current) ? current : {};
     const picked = pickLanguages(incoming, languages);
+    let base = isLanguageMap(current) ? current : {};
+    // New English makes the old translations of this text stale: they are
+    // dropped, so Translate all fills them again.
+    const english = typeof picked.en === "string" ? picked.en.trim() : null;
+    if (english !== null && english !== String(base.en || "").trim()) base = {};
     return { ...base, ...picked };
   }
   if (Array.isArray(incoming)) {

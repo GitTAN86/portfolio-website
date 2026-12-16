@@ -124,3 +124,11 @@ test("admin portal is hidden from search engines", async ({ page }) => {
   await page.goto("/admin/");
   await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
 });
+
+test("the page title and sharing text use the current headline", async ({ page }) => {
+  await page.goto("/");
+  await expect(page).toHaveTitle(/AI Transformation Manager/);
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", /AI Transformation Manager/);
+  const structured = await page.locator('script[type="application/ld+json"]').first().evaluate((script) => script.textContent);
+  expect(structured).toContain("AI Transformation Manager");
+});

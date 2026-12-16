@@ -83,19 +83,21 @@ test("an import with English can change the structure and keeps matching transla
     skills: [{ title: { en: "Operations Management" }, description: { en: "KPIs and SLAs" }, icon: "fa-solid fa-gauge" }],
     journey: {
       stops: [
-        { id: "sap", title: { en: "One SAP account" }, highlights: [] },
+        { id: "sap", title: { en: "SAP" }, highlights: [] },
         { id: "europe", title: { en: "Europe" }, highlights: [] },
       ],
     },
   };
   const result = importContent(current(), incoming, ["en"]);
-  expect(result.heroName).toEqual({ en: "Bahman Noushabadi", fa: "بهمن", de: "" });
+  // Changed English: its old translations are dropped (they would be stale).
+  expect(result.heroName).toEqual({ en: "Bahman Noushabadi" });
+  expect(result.skills[0].title).toEqual({ en: "Operations Management" });
   expect(result.linkedin).toBe("https://linkedin.com/in/new");
   expect(result.skills).toHaveLength(1);
-  expect(result.skills[0].title).toEqual({ en: "Operations Management", fa: "عملیات" });
   expect(result.skills[0].icon).toBe("fa-solid fa-gauge");
   expect(result.journey.stops.map((s) => s.id)).toEqual(["sap", "europe"]);
-  expect(result.journey.stops[0].title).toEqual({ en: "One SAP account", fa: "اس‌اپی" });
+  // Unchanged English on a matching item: its translations are kept.
+  expect(result.journey.stops[0].title).toEqual({ en: "SAP", fa: "اس‌اپی" });
   expect(result.journey.stops[1].title).toEqual({ en: "Europe" });
 });
 
@@ -200,4 +202,14 @@ test("a 'translation' that is just the English copy counts as missing", async ()
   expect(asked).toEqual(["Tech leader"]);
   expect(result.heroTagline.fa).toBe("fa:Tech leader");
   expect(result.heroTagline.de).toBe("Technischer Leiter");
+});
+
+test("when an import changes the English, that field's old translations are cleared", () => {
+  const state = { heroTagline: { en: "Tech leader", fa: "رهبر فنی", de: "Technischer Leiter" }, heroName: { en: "Bahman", fa: "بهمن" } };
+  const result = importContent(state, { heroTagline: { en: "AI Transformation Manager" }, heroName: { en: "Bahman" } }, ["en"]);
+  expect(result.heroTagline).toEqual({ en: "AI Transformation Manager" });
+  expect(result.heroName).toEqual({ en: "Bahman", fa: "بهمن" });
+  // A file with both English and Persian sets both, and drops only the stale German.
+  const both = importContent(state, { heroTagline: { en: "AI Manager", fa: "مدیر هوش مصنوعی" } }, ["en", "fa"]);
+  expect(both.heroTagline).toEqual({ en: "AI Manager", fa: "مدیر هوش مصنوعی" });
 });

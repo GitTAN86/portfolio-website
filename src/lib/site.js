@@ -2,10 +2,10 @@
 export const SITE = {
   url: "https://bahmannoushabadi.me",
   name: "Bahman Noushabadi",
-  title: "Bahman Noushabadi – Tech Leader & Transforming Manager",
+  title: "Bahman Noushabadi – AI Transformation Manager · Operations Leader · SAP",
   description:
-    "Tech leader in SAP projects and digital transformation, bridging operational excellence and technical innovation.",
-  jobTitle: "Tech Leader & Transforming Manager",
+    "AI Transformation Manager and operations leader in Kuala Lumpur: process improvement, automation and AI on the SAP account.",
+  jobTitle: "AI Transformation Manager",
   image: "/images/profile.jpg",
   sameAs: ["https://www.linkedin.com/in/bahman-noushabadi/"],
   themeColor: "#2C3E50",
