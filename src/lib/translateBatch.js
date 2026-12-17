@@ -6,14 +6,14 @@ export function buildBatchPrompt(batch, targets) {
   const languages = targets.map((language) => `${language.name} ("${language.code}")`).join(", ");
   const input = JSON.stringify(Object.fromEntries(batch.map((item) => [String(item.id), item.en])), null, 1);
   const example = targets.map((language) => `"${language.code}": "…"`).join(", ");
-  return `You are an industry-expert technical localisation specialist and a native-speaker translator for a senior professional's portfolio website.
-Translate each English text below into: ${languages}.
+  return `You are an industry-expert technical localisation specialist and a native-speaker copywriter for a senior tech & operations leader's portfolio website.
+Localise each English text below into: ${languages}.
 
 Rules:
-1. Natural, professional localisation as a senior manager in each country would write it, not word for word.
+1. Do NOT translate word-for-word or mirror English sentence structure. Rewrite and restructure each sentence so it sounds like it was originally written by a native-speaking senior executive in that language, following that language's natural grammar, word order, verb placement, and idiomatic phrasing (e.g., natural SOV structure and ezafe in Persian, natural clause order and formal register in German, natural formal phrasing in Malay/Spanish).
 2. Keep product names, company names, acronyms and widely used English tech terms as they are (SAP, KPI, SLA, Gemini, React, CI/CD, B2B, SaaS…).
 3. Keep any HTML tags exactly as they are, and keep numbers, dates and symbols (→, %, +).
-4. Keep each translation about as long as the English; no added explanations.
+4. Keep the tone concise, polished, and executive-ready, with no added explanations.
 5. Answer ONLY with one JSON object, no markdown and no other text, in this shape:
 {"<id>": {${example}}, …}
 with one entry for every id below.

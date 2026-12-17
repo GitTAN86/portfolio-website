@@ -441,10 +441,11 @@ Translate the following English tech portfolio text into these active target lan
 Your mission is to perform a high-quality, professional, and natural localization that is standard in the software/tech industry, NOT a word-for-word translation.
 
 Follow these strict rules:
-1. DO NOT translate technical acronyms, engineering methodologies, tools, and popular frameworks literally when they are universally used in English in those countries (e.g., keep "React", "Next.js", "CI/CD", "cloud-native", "squads", "agile", "frontend", "backend" as they are or adapt them professionally to what a Senior Engineering Manager or Tech Director in those regions would naturally use).
-2. Use highly polished, professional vocabulary and correct grammar, declensions, and professional tone standard for elite tech companies and technical directors in each target country.
-3. If the text contains HTML tags (like <p>, <strong>, etc.), preserve them exactly in all translations.
-4. Provide your output ONLY as a valid JSON object matching the format below, with NO markdown formatting, NO backticks, and NO additional text.
+1. DO NOT translate word-for-word or mirror English sentence structure. Restructure and rewrite each sentence according to the target language's native grammar, word order, verb placement, and idiomatic executive style so it reads as if originally written by a native-speaking senior leader in that country.
+2. DO NOT translate technical acronyms, engineering methodologies, tools, and popular frameworks literally when they are universally used in English in those countries (e.g., keep "React", "Next.js", "CI/CD", "cloud-native", "squads", "agile", "frontend", "backend" as they are or adapt them professionally to what a Senior Engineering Manager or Tech Director in those regions would naturally use).
+3. Use highly polished, professional vocabulary and correct grammar, declensions, and professional tone standard for elite tech companies and technical directors in each target country.
+4. If the text contains HTML tags (like <p>, <strong>, etc.), preserve them exactly in all translations.
+5. Provide your output ONLY as a valid JSON object matching the format below, with NO markdown formatting, NO backticks, and NO additional text.
 
 Format:
 {
@@ -2026,6 +2027,7 @@ Please edit the context text according to the instructions. Ensure you keep the 
                         {/* Import, export and Translate all (form only; saved by Save Draft) */}
                         <ContentTransfer
                             languages={supportedLanguages.filter(l => l.code === "en" || enabledLanguages.includes(l.code))}
+                            knownLanguages={supportedLanguages.map(l => l.code)}
                             getState={() => ({
                                 heroName, heroTagline, heroHeadline, aboutText, aboutSlides,
                                 skills, experience, journey,

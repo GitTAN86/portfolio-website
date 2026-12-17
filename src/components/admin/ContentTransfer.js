@@ -29,9 +29,9 @@ const download = (name, data) => {
  * admin form only: nothing is saved until Save Draft, nothing goes live
  * until Publish.
  */
-export default function ContentTransfer({ languages, getState, applyState, callGemini, showToast }) {
+export default function ContentTransfer({ languages, knownLanguages, getState, applyState, callGemini, showToast }) {
   const codes = languages.map((language) => language.code);
-  setKnownLanguages(codes);
+  setKnownLanguages(knownLanguages?.length ? knownLanguages : codes);
   const fileRef = useRef(null);
   const [exportLangs, setExportLangs] = useState(codes);
   const [pending, setPending] = useState(null); // { name, content, languages, chosen }

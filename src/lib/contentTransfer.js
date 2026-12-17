@@ -206,7 +206,7 @@ export function applyTranslations(state, items, translations, { overwrite = fals
  * least one target language are sent. With `onBatchError`, a batch that
  * fails is reported and skipped; the finished ones are kept.
  */
-export async function translateAll(state, targets, translateBatch, { overwrite = false, batchSize = 25, onProgress, onBatchError } = {}) {
+export async function translateAll(state, targets, translateBatch, { overwrite = false, batchSize = 15, onProgress, onBatchError } = {}) {
   const items = collectTranslatable(state);
   const todo = items.filter((item) => overwrite || targets.some((code) => isMissing(item.current, code)));
   const translations = {};
