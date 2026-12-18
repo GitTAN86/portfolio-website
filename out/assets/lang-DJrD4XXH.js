@@ -1,0 +1,1 @@
+export{t as LANGS,n as contentFor,r as merge,i as words}from"./lang-BhdoeOxR.js";
