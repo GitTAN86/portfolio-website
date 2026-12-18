@@ -4,11 +4,13 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "cd site && npm ci && npm run release",
     "start": "next start",
     "lint": "eslint . --ignore-pattern src/app/admin/page.js",
-    "test": "playwright test",
-    "land-mask": "node scripts/build-land-mask.mjs"
+    "test": "cd site && npm run e2e",
+    "land-mask": "node scripts/build-land-mask.mjs",
+    "build:old": "next build",
+    "test:old": "playwright test"
   },
   "dependencies": {
     "@emailjs/browser": "^4.4.1",

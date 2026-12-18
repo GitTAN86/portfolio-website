@@ -13,8 +13,10 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 The live site (https://bahmannoushabadi.me) deploys from `main`: cPanel's Git
 Version Control pulls the repo and `.cpanel.yml` copies `out/` to
 `public_html`. `out/` is tracked on purpose — every change pushed to `main`
-must include a fresh `npm run build`. Do work on a branch, run `npm run lint`,
-`npm run build` and `npm test`, then move it to `main`.
+must include a fresh build. The site's code is in `site/` (Vite, three.js,
+GSAP): work on a branch, run `npm test`, `npm run release` and `npm run e2e`
+in `site/`, commit `out/` with the change, then move it to `main`. The Next.js
+app in `src/` is the previous site, kept for reference; it is no longer built.
 
 <!-- BEGIN:nextjs-agent-upgrade -->
 

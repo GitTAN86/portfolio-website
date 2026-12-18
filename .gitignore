@@ -50,3 +50,9 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /.superpowers/
+
+# The site (site/)
+/site/node_modules
+/site/dist
+/site/test-results
+/site/playwright-report

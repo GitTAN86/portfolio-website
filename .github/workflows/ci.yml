@@ -1,8 +1,8 @@
 name: CI
 
-# Builds the site and runs the end-to-end and accessibility tests on every
-# push and pull request. Deployment itself is done by cPanel from out/
-# (see .cpanel.yml), so this workflow never touches the live server.
+# Tests the site that goes live: the code in site/ and the built copy in out/.
+# Deployment itself is done by cPanel from out/ (see .cpanel.yml), so this
+# workflow never touches the live server.
 
 on:
   push:
@@ -20,6 +20,9 @@ jobs:
   test:
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: site
     steps:
       - uses: actions/checkout@v4
 
@@ -27,22 +30,25 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: site/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Lint
-        # The admin portal has older lint errors that are tracked separately.
-        run: npm run lint
+      - name: Camera path and translations
+        run: npm test
 
-      - name: Build static export
+      - name: Build
         run: npm run build
+
+      - name: out/ is this build
+        run: npm run check-out
 
       - name: Install Playwright browser
         run: npx playwright install --with-deps chromium
 
-      - name: End-to-end and accessibility tests
-        run: npm test
+      - name: Every language, the admin, reduced motion and no JavaScript, under the live security policy
+        run: npm run e2e
 
       - name: Upload test report
         if: failure()
@@ -50,6 +56,6 @@ jobs:
         with:
           name: playwright-report
           path: |
-            playwright-report/
-            test-results/
+            site/playwright-report/
+            site/test-results/
           retention-days: 7

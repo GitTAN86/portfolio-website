@@ -1,0 +1,31 @@
+@font-face { font-family: "Faculty Glyphic"; src: url("/fonts/faculty-glyphic-latin-400-normal.woff2") format("woff2"); font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: "Faculty Glyphic"; src: url("/fonts/faculty-glyphic-latin-ext-400-normal.woff2") format("woff2"); font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF; }
+@font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20AC; }
+@font-face { font-family: "Hanken Grotesk"; src: url("/fonts/hanken-grotesk-latin-ext-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0100-02FF, U+1E00-1EFF; }
+/* Persian letters only, so no other page downloads it. */
+@font-face { font-family: "Vazirmatn"; src: url("/fonts/vazirmatn-arabic-wght-normal.woff2") format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0600-06FF, U+0750-077F, U+200C-200E, U+FB50-FDFF, U+FE70-FEFC; }
+:root {
+  --space-3xs: 2px; --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px; --space-lg: 24px; --space-xl: 40px; --space-2xl: 64px; --space-3xl: 96px; --space-4xl: 144px;
+  --text-sm: 0.9375rem; --text-md: 1.0625rem; --text-lead: clamp(1.1875rem, 0.5vw + 1rem, 1.5rem);
+  --text-title: clamp(1.375rem, 0.9vw + 1rem, 1.875rem);
+  --text-section: clamp(2.125rem, 2.9vw + 1rem, 3.75rem);
+  --text-display: clamp(2.25rem, min(6.3vw, 12svh), 6.5rem);
+  --text-giant: clamp(3.25rem, min(9.5vw, 18svh), 9.5rem);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-micro: 120ms; --dur-short: 220ms; --dur-long: 420ms;
+  --container: 1440px; --gutter: 64px; --gap-columns: 32px; --nav: 88px;
+  --z-film: 0; --z-base: 1; --z-sticky-nav: 300; --z-toast: 500;
+  /* Night: the sky after the sun has gone. Morning swaps ink and paper below. */
+  --color-paper: oklch(17% 0.034 256); --color-paper-2: oklch(22% 0.036 252); --color-paper-3: oklch(27% 0.04 250);
+  --color-ink: oklch(95% 0.014 85); --color-ink-2: oklch(87% 0.018 85); --color-muted: oklch(72% 0.02 240);
+  --color-rule: oklch(95% 0.014 85 / 0.5);
+  --color-accent: oklch(72.5% 0.181 38.5); --color-accent-2: oklch(78% 0.155 42); --color-accent-ink: oklch(19% 0.035 35); --color-focus: oklch(80% 0.15 60);
+  --color-dusk: oklch(27% 0.05 205); --color-accent-dim: oklch(44% 0.11 38.5); --color-paper-night: oklch(17% 0.034 256); --color-first-light: oklch(66% 0.1 48); --color-dawn-sky: oklch(85% 0.035 232);
+  --color-dawn: oklch(93% 0.035 88); --color-dawn-ink: oklch(21% 0.04 255); --color-dawn-ink-2: oklch(28% 0.04 255); --color-dawn-muted: oklch(42% 0.03 250); --color-dawn-rule: oklch(21% 0.04 255 / 0.55); --color-dawn-tint: oklch(21% 0.04 255 / 0.1); --color-dawn-focus: oklch(38% 0.12 30);
+  --font-display: "Faculty Glyphic", "Vazirmatn", ui-serif, Georgia, serif; --font-body: "Hanken Grotesk", "Vazirmatn", ui-sans-serif, system-ui, sans-serif;
+  --radius-pill: 999px; --radius-picture: 6px;
+  --tracking-display: -0.02em;
+}
+.scene--sunrise, .foot, .is-morning .nav {
+  --color-ink: var(--color-dawn-ink); --color-ink-2: var(--color-dawn-ink-2); --color-muted: var(--color-dawn-muted); --color-rule: var(--color-dawn-rule); --color-paper-2: var(--color-dawn-tint); --color-focus: var(--color-dawn-focus);
+}

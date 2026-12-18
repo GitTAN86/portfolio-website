@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b2a30">
+  <script>
+    // If the film cannot start, the page falls back to its plain, complete layout.
+    (function (r) { r.classList.add('js'); window.plain = function () { if (!r.classList.contains('is-ready')) r.classList.remove('js'); }; addEventListener('error', window.plain); addEventListener('unhandledrejection', window.plain); })(document.documentElement);
+  </script>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="preload" href="./fonts/faculty-glyphic-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/src/style.css">
+  <!--head--><!--/head-->
+</head>
+<body>
+<!--body--><!--/body-->
+<script type="module" src="/src/main.js" onerror="plain()"></script>
+</body>
+</html>

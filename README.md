@@ -114,6 +114,23 @@ npm test           # Playwright tests against out/ (run build first)
 
 First run of the tests on a new machine: `npx playwright install chromium`.
 
+## The current site
+
+The live site is now the one-line film in `site/`: a scroll-driven story over
+a real NASA Earth in five languages (`/`, `/de/`, `/es/`, `/ms/`, `/fa/`), with
+its own admin at `/admin/` that saves to Firestore (`content/line`). See
+`site/` for the code; the Next.js app below is the previous site, kept for
+reference and no longer deployed.
+
+```bash
+cd site
+npm ci
+npm run dev        # http://localhost:5173
+npm test           # camera path and translations
+npm run release    # build and copy into ../out/
+npm run e2e        # browser tests against ../out/ under the live CSP
+```
+
 ## Deploy
 
 Deployment is from `main`. cPanel's Git Version Control pulls the repository

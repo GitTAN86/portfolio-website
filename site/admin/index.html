@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Edit the site</title>
+  <link rel="icon" href="../icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/admin.css">
+</head>
+<body>
+<form class="sign-in" id="sign-in" hidden>
+  <h1>Edit the site</h1>
+  <p>Use the same email and password as for the old admin.</p>
+  <label>Email <input name="email" type="email" autocomplete="username" required></label>
+  <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+  <button class="main">Sign in</button>
+  <p role="alert" id="sign-in-error"></p>
+</form>
+<div id="editor" hidden>
+  <header>
+    <div class="tabs" id="tabs" role="group" aria-label="Language you are editing"></div>
+    <div class="bar">
+      <p id="status" role="status"></p>
+      <button type="button" id="preview">Preview</button>
+      <button type="button" id="save">Save draft</button>
+      <button type="button" id="publish" class="main">Publish</button>
+    </div>
+  </header>
+  <nav id="index" aria-label="Parts of the page"></nav>
+  <main><form id="form"></form>
+    <section id="settings" aria-labelledby="settings-title">
+      <h2 id="settings-title">Settings</h2>
+      <fieldset id="languages"><legend>Languages visitors can choose</legend></fieldset>
+      <label>Gemini key, for the Translate buttons <input id="key" type="password" autocomplete="off"><small>Kept in this browser only. Free from Google AI Studio.</small></label>
+      <div class="tools"><button type="button" id="restore">Load the previous published version</button><button type="button" id="sign-out">Sign out</button></div>
+    </section>
+  </main>
+</div>
+<script type="module" src="/src/admin.js"></script>
+</body>
+</html>
