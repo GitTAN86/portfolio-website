@@ -1,0 +1,46 @@
+rules_version = '2';
+
+// Cloud Storage security rules for bahmannoushabadi.me.
+// Deploy: Firebase console → Storage → Rules (paste and Publish), or
+// `npx firebase deploy --only storage --project portfolio-6c69f`.
+// Tested by `npm run test:rules` (tests in rules/).
+//
+// Assumed layout:
+//   media/{file}  photos (image/webp or image/jpeg) and the CV (application/pdf)
+//                 that the admin uploads (site/src/cms.js).
+// Older files elsewhere in the bucket are not listed here. Their links carry a
+// download token, which Firebase honours whatever these rules say, so the
+// pages that use them keep working.
+
+service firebase.storage {
+  match /b/{bucket}/o {
+
+    // An editor is a signed-in user whose Firestore users/{uid} document
+    // carries an editing role (the same test as firestore.rules).
+    function isEditor() {
+      return request.auth != null
+        && firestore.exists(/databases/(default)/documents/users/$(request.auth.uid))
+        && firestore.get(/databases/(default)/documents/users/$(request.auth.uid)).data.role
+             in ['super_admin', 'content_manager'];
+    }
+
+    function isAllowedUpload() {
+      return request.resource.size < 20 * 1024 * 1024
+        && (request.resource.contentType.matches('image/(webp|jpeg|png)')
+            || request.resource.contentType == 'application/pdf');
+    }
+
+    match /media/{file} {
+      allow get: if true;
+      allow list: if false;
+      // New files only: an upload never replaces one already published.
+      // (Storage counts overwriting a file as a create, so check that none is there.)
+      allow create: if resource == null && isEditor() && isAllowedUpload();
+      allow update, delete: if false;
+    }
+
+    match /{allPaths=**} {
+      allow read, write: if false;
+    }
+  }
+}

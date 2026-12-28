@@ -56,3 +56,8 @@ next-env.d.ts
 /site/dist
 /site/test-results
 /site/playwright-report
+
+# Firebase rules tests
+/rules/node_modules
+firebase-debug.log
+firestore-debug.log

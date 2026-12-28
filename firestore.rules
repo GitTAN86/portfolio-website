@@ -1,78 +1,97 @@
 rules_version = '2';
 
-// Recommended Firestore security rules for this portfolio.
+// Firestore security rules for bahmannoushabadi.me.
+// Deploy: Firebase console → Firestore → Rules (paste and Publish), or
+// `npx firebase deploy --only firestore:rules --project portfolio-6c69f`.
+// Tested by `npm run test:rules` (tests/rules/), which runs them in the emulator.
 //
-// NOT deployed automatically. Paste into Firebase console → Firestore →
-// Rules (or run `firebase deploy --only firestore:rules`) after reading
-// SECURITY.md: these rules require every admin to sign in with Firebase
-// Auth, so the content-manager username/password login stops working
-// until those accounts are moved to Firebase Auth.
+// ===============================================================
+// Assumed data model
+// ===============================================================
 //
-// Each admin's document in `users` must use their Firebase Auth UID as
-// its document ID and carry `role: "super_admin"` or `"content_manager"`.
+// Collection: content   (site/src/cms.js, over the REST API)
+// Document IDs: line (published), line_draft, line_previous
+// Fields (the admin replaces the whole document on every save):
+//   - json: string (required, < 1,000,000 chars) - all site text and media links, as JSON
+//   - updated: timestamp (required) - when it was saved
+//
+// Collection: users   (managed in the Firebase console only)
+// Document ID: the admin's Firebase Auth UID
+// Fields:
+//   - role: string (required) - 'super_admin' or 'content_manager' may edit the site
+//   - email, name and other fields from the old admin (private)
+//
+// Collections from the old site: visits, feedback, changelog, and the old
+// content documents main and main_draft. The current site does not use them;
+// they hold visitors' messages and emails, so only the console can open them.
+//
+// ===============================================================
 
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    function signedIn() {
+    // ---------------------------------------------------------------
+    // Helper functions
+    // ---------------------------------------------------------------
+
+    function isAuthenticated() {
       return request.auth != null;
     }
 
-    function role() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
-    }
-
-    function isStaff() {
-      return signedIn()
+    // An editor is a signed-in user whose users/{uid} document carries an
+    // editing role. Roles are set in the console: no client can write users.
+    function isEditor() {
+      return isAuthenticated()
         && exists(/databases/$(database)/documents/users/$(request.auth.uid))
-        && role() in ['super_admin', 'content_manager'];
+        && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role
+             in ['super_admin', 'content_manager'];
     }
 
-    function isSuperAdmin() {
-      return isStaff() && role() == 'super_admin';
+    function hasOnlyAllowedFields(fields) {
+      return request.resource.data.keys().hasOnly(fields);
     }
 
-    // Published site content is public; the draft and all edits are staff-only.
+    function hasRequiredFields(fields) {
+      return request.resource.data.keys().hasAll(fields);
+    }
+
+    // ---------------------------------------------------------------
+    // Domain validators (used on create and on update)
+    // ---------------------------------------------------------------
+
+    function isSiteDocument(docId) {
+      return docId in ['line', 'line_draft', 'line_previous'];
+    }
+
+    function isValidContent(data) {
+      return hasRequiredFields(['json', 'updated'])
+        && hasOnlyAllowedFields(['json', 'updated'])
+        && data.json is string
+        && data.json.size() > 1
+        && data.json.size() < 1000000
+        && data.updated is timestamp;
+    }
+
+    // ---------------------------------------------------------------
+    // Site content
+    // ---------------------------------------------------------------
+
     match /content/{docId} {
-      allow read: if docId == 'main' || isStaff();
-      allow write: if isStaff();
+      // Everyone may read the published page; drafts are for editors.
+      allow get: if docId == 'line' || (isEditor() && isSiteDocument(docId));
+      // Nobody lists the collection: the site asks for documents by name.
+      allow list: if false;
+      allow create, update: if isEditor()
+        && isSiteDocument(docId)
+        && isValidContent(request.resource.data);
+      allow delete: if false;
     }
 
-    // Visitors may add an anonymous visit record, nothing else.
-    match /visits/{visitId} {
-      allow create: if request.resource.data.keys().hasOnly(
-                         ['userAgent', 'screenWidth', 'language', 'timeZone', 'timestamp'])
-                    && request.resource.data.userAgent is string
-                    && request.resource.data.userAgent.size() < 512;
-      allow read, delete: if isStaff();
-      allow update: if false;
-    }
+    // ---------------------------------------------------------------
+    // Everything else (users, visits, feedback, changelog, old content)
+    // is closed to every client; the Firebase console still sees it all.
+    // ---------------------------------------------------------------
 
-    // Visitors may send feedback; only staff can read it.
-    match /feedback/{feedbackId} {
-      allow create: if request.resource.data.keys().hasOnly(['name', 'email', 'message', 'timestamp'])
-                    && request.resource.data.message is string
-                    && request.resource.data.message.size() > 0
-                    && request.resource.data.message.size() < 5000
-                    && request.resource.data.name.size() < 200
-                    && request.resource.data.email.size() < 320;
-      allow read, delete: if isStaff();
-      allow update: if false;
-    }
-
-    // Admin accounts: never public. Users may read their own record;
-    // only super admins can create, change or remove accounts and roles.
-    match /users/{userId} {
-      allow read: if isSuperAdmin() || (signedIn() && request.auth.uid == userId);
-      allow write: if isSuperAdmin();
-    }
-
-    match /changelog/{entryId} {
-      allow read, create: if isStaff();
-      allow update, delete: if isSuperAdmin();
-    }
-
-    // Anything not listed above is closed.
     match /{document=**} {
       allow read, write: if false;
     }

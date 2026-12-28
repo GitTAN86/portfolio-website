@@ -1,40 +1,34 @@
 # Security notes
 
-## Firestore access (action needed)
+## Firebase rules
 
-The live Firestore database currently lets anyone read the `users`,
-`visits` and `feedback` collections without signing in. That exposes admin
-account details and password hashes, old visitor IP addresses, and the names,
-emails and messages people sent through the feedback form.
+`firestore.rules` and `storage.rules` are the database and file-storage rules.
+`rules/` tests them in the Firebase emulators (`cd rules && npm ci && npm test`,
+needs Java 25 or later); CI runs the same tests.
 
-The cause is the content-manager login: it looks up the username and a
-SHA-256 password hash in `users` from the browser **before** anyone is signed
-in, so `users` must be publicly readable for that login to work. Unsalted
-SHA-256 is also too fast to protect passwords if the hashes leak.
+What they allow:
 
-`firestore.rules` in this repository contains locked-down rules:
-published content is public, visitors can only *add* visits and feedback,
-and everything else needs a signed-in admin whose `users/{uid}` document has
-an admin role.
+- **Everyone** can read the published page (`content/line`) and download files in `media/`.
+- **Editors** (a signed-in Firebase Auth user whose `users/{uid}` document has
+  `role: "super_admin"` or `"content_manager"`) can read and save `content/line`,
+  `line_draft` and `line_previous`, and upload photos and PDFs under 20 MB to `media/`.
+- **Nothing else** is open to the browser: `users`, the old site's `visits`,
+  `feedback` and `changelog`, and the old `content/main`. The Firebase console
+  still shows them all.
 
-### Steps
+Roles are only set in the Firebase console: no browser can write `users`.
 
-1. In Firebase console → **Authentication** → Users, create an email/password
-   account for each content manager. In **Authentication → Settings → User
-   actions**, turn off **Enable create (sign-up)** so strangers can't make
-   accounts with the public API key.
-2. In **Firestore**, give each admin a document in `users` whose ID is their
-   Auth **UID**, with `role: "super_admin"` or `role: "content_manager"`.
-   Delete the old username/password-hash documents, and any `password` field.
-3. Paste `firestore.rules` into **Firestore → Rules** and publish. Test with
-   the Rules Playground: an unauthenticated read of `users` must be denied.
-4. Change the admin portal so content managers sign in with Firebase Auth
-   (email and password) like the super admin. Until then, use the super
-   admin login only.
-5. Delete old `visits` documents that still contain an `ip` field.
-6. `database_dump.json` in this repository and its history contains the same
-   data; remove it and rewrite history, and consider the repository's
-   visibility.
+### Publishing
+
+Rules in these files are not live until published: paste each into Firebase
+console → Firestore → Rules and Storage → Rules, then Publish. With the
+Firebase CLI signed in: `npx firebase deploy --only firestore:rules,storage --project portfolio-6c69f`.
+
+### Still to do
+
+- In Authentication → Settings → User actions, turn off **Enable create (sign-up)**.
+- `database_dump.json` in this repository and its history holds old admin and
+  visitor data; remove it and rewrite history, and consider the repository's visibility.
 
 ## Website headers
 
